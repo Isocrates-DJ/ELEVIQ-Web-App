@@ -1,0 +1,93 @@
+@import url("https://rsms.me/inter/inter.css");
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: #0a0a0b;
+  color: #e8e8ed;
+  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: "cv11", "ss01";
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.prose-chat {
+  line-height: 1.7;
+}
+.prose-chat p {
+  margin: 0.5rem 0;
+}
+.prose-chat p:first-child {
+  margin-top: 0;
+}
+.prose-chat p:last-child {
+  margin-bottom: 0;
+}
+.prose-chat h1,
+.prose-chat h2,
+.prose-chat h3 {
+  font-weight: 600;
+  margin: 1rem 0 0.5rem;
+  color: #f5f5f7;
+}
+.prose-chat h1 {
+  font-size: 1.15rem;
+}
+.prose-chat h2 {
+  font-size: 1.05rem;
+}
+.prose-chat h3 {
+  font-size: 1rem;
+}
+.prose-chat ul,
+.prose-chat ol {
+  margin: 0.5rem 0 0.5rem 1.25rem;
+}
+.prose-chat li {
+  margin: 0.2rem 0;
+}
+.prose-chat code {
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  font-size: 0.875em;
+}
+.prose-chat pre {
+  background: rgba(0, 0, 0, 0.5);
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  margin: 0.5rem 0;
+}
+.prose-chat pre code {
+  background: transparent;
+  padding: 0;
+}
+.prose-chat strong {
+  color: #f5f5f7;
+  font-weight: 600;
+}
+.prose-chat blockquote {
+  border-left: 2px solid rgba(124, 243, 200, 0.4);
+  padding-left: 0.75rem;
+  color: #c7c7d0;
+  margin: 0.5rem 0;
+}
+.prose-chat table {
+  border-collapse: collapse;
+  margin: 0.5rem 0;
+}
+.prose-chat th,
+.prose-chat td {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.35rem 0.6rem;
+}
