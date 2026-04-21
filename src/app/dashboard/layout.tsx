@@ -3,6 +3,7 @@ import { requireUser } from "@/lib/auth";
 import { getUsage } from "@/lib/rate-limit";
 import { Logo } from "@/components/Logo";
 import { LogoutButton } from "@/components/LogoutButton";
+import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -43,6 +44,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
               </span>
             </div>
             <span className="hidden text-ink-400 md:inline">{user.email}</span>
+            <LanguageSwitcher />
             <LogoutButton />
           </div>
         </div>

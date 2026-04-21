@@ -4,17 +4,23 @@ import { getUsage } from "@/lib/rate-limit";
 import { AGENTS } from "@/lib/agents";
 import { prisma } from "@/lib/db";
 import { profileCompletenessPct } from "@/lib/context";
+import { getLocale } from "@/lib/locale";
+import { t } from "@/lib/i18n";
 
 export default async function DashboardPage() {
   const user = await requireUser();
+  const locale = await getLocale();
+  const tr = t(locale);
   const [usage, profile, decisionCount] = await Promise.all([
     getUsage(user.id, user.isPro),
     prisma.businessProfile.findUnique({ where: { userId: user.id } }),
     prisma.decision.count({ where: { userId: user.id, status: { not: "abandoned" } } }),
   ]);
   const profilePct = profileCompletenessPct(profile);
-  const greeting = user.name ? `Welcome back, ${user.name.split(" ")[0]}.` : "Welcome back.";
   const usagePct = Math.min(100, (usage.used / Math.max(1, usage.limit)) * 100);
+  const greeting = user.name
+    ? tr.dashboard.welcomeBack(user.name.split(" ")[0])
+    : tr.dashboard.welcomeBackAnon;
 
   return (
     <div className="mx-auto max-w-6xl px-6 py-12">
@@ -23,19 +29,19 @@ export default async function DashboardPage() {
         <div>
           <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
             <span className="h-1.5 w-1.5 bg-accent" />
-            Dashboard · {user.isPro ? "PRO" : "FREE"}
+            {tr.dashboard.kicker} · {user.isPro ? "PRO" : "FREE"}
           </div>
           <h1 className="mt-3 text-balance text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-50">
             {greeting}
           </h1>
-          <p className="mt-2 text-ink-300">Pick an agent and get to work.</p>
+          <p className="mt-2 text-ink-300">{tr.dashboard.intro}</p>
         </div>
         {!user.isPro && (
           <Link
             href="/pricing"
             className="self-start bg-accent px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink-950 transition hover:bg-accent-soft"
           >
-            Upgrade to Pro →
+            {tr.common.upgradeToPro} →
           </Link>
         )}
       </div>
@@ -44,29 +50,29 @@ export default async function DashboardPage() {
       <div className="mt-10 grid gap-px bg-white/5 md:grid-cols-3">
         <StatCard
           code="U-01"
-          label="Messages this month"
+          label={tr.dashboard.messagesThisMonth}
           value={`${usage.used}`}
           suffix={`/ ${usage.limit}`}
-          meta={usage.periodEnd.toLocaleDateString(undefined, { month: "short", day: "numeric" })}
+          meta={usage.periodEnd.toLocaleDateString(locale, { month: "short", day: "numeric" })}
           barPct={usagePct}
         />
         <StatCard
           code="P-02"
-          label="Business profile"
+          label={tr.dashboard.businessProfile}
           value={`${profilePct}%`}
-          suffix="complete"
-          meta="Edit →"
+          suffix={tr.dashboard.complete}
+          meta={tr.dashboard.edit}
           href="/dashboard/profile"
           barPct={profilePct}
         />
         <StatCard
           code="D-03"
-          label="Decisions saved"
+          label={tr.dashboard.decisionsSaved}
           value={`${decisionCount}`}
-          suffix={decisionCount === 1 ? "recommendation" : "recommendations"}
-          meta="Open log →"
+          suffix={decisionCount === 1 ? tr.dashboard.recommendation : tr.dashboard.recommendations}
+          meta={tr.dashboard.openLog}
           href="/dashboard/decisions"
-          footnote="Your agents reference these in every future chat."
+          footnote={tr.dashboard.decisionsFooter}
         />
       </div>
 
@@ -79,18 +85,15 @@ export default async function DashboardPage() {
               Next move
             </div>
             <h3 className="mt-2 text-base font-semibold tracking-tight text-ink-50">
-              Fill in your business profile first.
+              {tr.dashboard.profileNudgeTitle}
             </h3>
-            <p className="mt-1 text-sm text-ink-300">
-              Takes 3 minutes. Every agent will know your business instantly — no more
-              re-explaining yourself in each chat. Single biggest lever for better answers.
-            </p>
+            <p className="mt-1 text-sm text-ink-300">{tr.dashboard.profileNudgeBody}</p>
           </div>
           <Link
             href="/dashboard/profile"
             className="bg-accent px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink-950 transition hover:bg-accent-soft"
           >
-            Complete profile →
+            {tr.dashboard.completeProfile} →
           </Link>
         </div>
       )}
@@ -143,7 +146,7 @@ export default async function DashboardPage() {
                 </div>
 
                 <div className="relative mt-6 flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-400 transition group-hover:text-accent">
-                  Start a conversation
+                  {tr.dashboard.startConversation}
                   <span aria-hidden className="transition group-hover:translate-x-0.5">
                     →
                   </span>
@@ -161,18 +164,19 @@ export default async function DashboardPage() {
             Free plan · active
           </div>
           <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink-50">
-            You&apos;re on the Free plan
+            {tr.dashboard.freePlanTitle}
           </h3>
           <p className="mt-1 max-w-2xl text-sm text-ink-300">
-            Free accounts get {process.env.FREE_MONTHLY_MESSAGE_LIMIT ?? 5} messages/month to test
-            the quality. Upgrade to Pro for {process.env.PRO_MONTHLY_MESSAGE_LIMIT ?? 100}{" "}
-            messages/month across all agents.
+            {tr.dashboard.freePlanBody(
+              process.env.FREE_MONTHLY_MESSAGE_LIMIT ?? 5,
+              process.env.PRO_MONTHLY_MESSAGE_LIMIT ?? 100,
+            )}
           </p>
           <Link
             href="/pricing"
             className="mt-5 inline-block bg-accent px-4 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink-950 transition hover:bg-accent-soft"
           >
-            See Pro pricing →
+            {tr.common.seeProPricing} →
           </Link>
         </div>
       )}

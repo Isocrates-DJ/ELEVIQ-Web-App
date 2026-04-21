@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCurrentUser } from "@/lib/auth";
 import { Logo } from "./Logo";
+import { LanguageSwitcher } from "./LanguageSwitcher";
 
 export async function NavBar() {
   const user = await getCurrentUser();
@@ -10,6 +11,7 @@ export async function NavBar() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
         <Logo />
         <nav className="flex items-center gap-7 text-[0.8rem] font-medium uppercase tracking-[0.14em] text-ink-300">
+          <LanguageSwitcher />
           <Link href="/pricing" className="transition hover:text-accent">
             Pricing
           </Link>

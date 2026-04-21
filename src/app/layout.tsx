@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { getLocale } from "@/lib/locale";
+import { LocaleProvider } from "@/components/LocaleProvider";
 
 export const metadata: Metadata = {
   title: "Eleviq — Smart Systems. Real Impact.",
@@ -7,10 +9,13 @@ export const metadata: Metadata = {
     "The Eleviq client platform. Premium AI agents that help SMEs make sharper business decisions, package stronger offers, and build authority that converts.",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const locale = await getLocale();
   return (
-    <html lang="en">
-      <body className="min-h-screen bg-ink-950 text-ink-100 antialiased">{children}</body>
+    <html lang={locale}>
+      <body className="min-h-screen bg-ink-950 text-ink-100 antialiased">
+        <LocaleProvider locale={locale}>{children}</LocaleProvider>
+      </body>
     </html>
   );
 }
