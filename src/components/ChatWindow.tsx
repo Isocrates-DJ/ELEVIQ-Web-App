@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { useLocale } from "./LocaleProvider";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -30,6 +31,7 @@ export function ChatWindow({
   usage,
 }: Props) {
   const router = useRouter();
+  const { tr } = useLocale();
   const [messages, setMessages] = useState<Message[]>(initialMessages);
   const [conversationId, setConversationId] = useState<string | null>(initialConversationId);
   const [input, setInput] = useState(initialInput);
@@ -65,15 +67,15 @@ export function ChatWindow({
       });
 
       if (!res.ok) {
-        const data = await res.json().catch(() => ({ error: "Something went wrong." }));
-        setError(data.error ?? "Something went wrong.");
+        const data = await res.json().catch(() => ({ error: tr.chat.genericError }));
+        setError(data.error ?? tr.chat.genericError);
         setMessages((prev) => prev.slice(0, -1));
         setIsStreaming(false);
         return;
       }
 
       if (!res.body) {
-        setError("Streaming not supported.");
+        setError(tr.chat.streamingUnsupported);
         setIsStreaming(false);
         return;
       }
@@ -109,7 +111,7 @@ export function ChatWindow({
                 ];
               });
             } else if (evt.type === "error") {
-              setError(evt.message ?? "The agent hit an error.");
+              setError(evt.message ?? tr.chat.agentError);
             }
           } catch {
             // ignore parse errors
@@ -127,7 +129,7 @@ export function ChatWindow({
         router.refresh();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Network error.");
+      setError(err instanceof Error ? err.message : tr.chat.networkError);
       setMessages((prev) => prev.slice(0, -1));
     } finally {
       setIsStreaming(false);
@@ -147,6 +149,7 @@ export function ChatWindow({
   }
 
   const quotaExhausted = usage.used >= usage.limit;
+  const proLimit = process.env.NEXT_PUBLIC_PRO_LIMIT ?? 100;
 
   return (
     <div className="flex h-full flex-col">
@@ -202,7 +205,7 @@ export function ChatWindow({
                 <>
                   {" "}
                   <a href="/pricing" className="underline">
-                    See Pro pricing
+                    {tr.common.seeProPricing}
                   </a>
                 </>
               )}
@@ -211,10 +214,10 @@ export function ChatWindow({
 
           {quotaExhausted && !error && (
             <div className="mb-3 rounded-md border border-accent/30 bg-accent/5 px-3 py-2 text-sm text-ink-200">
-              You've used all {usage.limit} messages this month.{" "}
+              {tr.chat.quotaExhausted(usage.limit)}{" "}
               {!isPro && (
                 <a href="/pricing" className="font-medium text-accent underline">
-                  Upgrade to Pro for {process.env.NEXT_PUBLIC_PRO_LIMIT ?? 100} per month.
+                  {tr.chat.upgradeCta(proLimit)}
                 </a>
               )}
             </div>
@@ -230,8 +233,8 @@ export function ChatWindow({
               disabled={isStreaming || quotaExhausted}
               placeholder={
                 quotaExhausted
-                  ? "Monthly quota reached."
-                  : `Ask the ${agentName}…  (Enter to send, Shift+Enter for newline)`
+                  ? tr.chat.quotaPlaceholder
+                  : tr.chat.placeholder(agentName)
               }
               className="w-full resize-none rounded-xl border border-white/10 bg-ink-900 px-4 py-3 pr-14 text-ink-50 outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20 disabled:opacity-60"
             />
@@ -240,15 +243,17 @@ export function ChatWindow({
               disabled={!input.trim() || isStreaming || quotaExhausted}
               className="absolute bottom-2.5 right-2.5 rounded-md bg-accent px-3.5 py-1.5 text-sm font-semibold text-ink-950 transition hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {isStreaming ? "…" : "Send"}
+              {isStreaming ? tr.chat.sending : tr.chat.send}
             </button>
           </form>
 
           <div className="mt-2 flex justify-between text-[0.7rem] text-ink-500">
             <span>
-              {usage.used}/{usage.limit} messages this month
+              {usage.used}/{usage.limit} {tr.chat.messagesThisMonth}
             </span>
-            <span>{isPro ? "Pro" : "Free"} plan</span>
+            <span>
+              {isPro ? tr.chat.pro : tr.chat.free} {tr.chat.plan}
+            </span>
           </div>
         </div>
       </div>
@@ -267,6 +272,7 @@ function EmptyState({
   starters: string[];
   onPick: (s: string) => void;
 }) {
+  const { tr } = useLocale();
   return (
     <div className="mx-auto max-w-2xl py-12 text-center animate-fade-in">
       <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-deep shadow-glow">
@@ -274,10 +280,7 @@ function EmptyState({
       </div>
       <h2 className="mt-5 text-2xl font-semibold tracking-tight text-ink-50">{agentName}</h2>
       <p className="mt-1 text-sm text-accent">{agentTagline}</p>
-      <p className="mx-auto mt-4 max-w-md text-sm text-ink-300">
-        Ask anything. The more context you give — your business, what you're wrestling with,
-        what you've tried — the sharper the answer.
-      </p>
+      <p className="mx-auto mt-4 max-w-md text-sm text-ink-300">{tr.chat.emptyIntro}</p>
 
       <div className="mt-8 grid gap-2.5 text-left">
         {starters.map((s) => (
@@ -358,6 +361,7 @@ function SaveDecisionButton({
   agentSlug: string;
   conversationId: string;
 }) {
+  const { tr } = useLocale();
   const [state, setState] = useState<"idle" | "editing" | "saving" | "saved">("idle");
   const [title, setTitle] = useState("");
 
@@ -367,7 +371,7 @@ function SaveDecisionButton({
       .split("\n")
       .find((l) => l.trim().length > 0)
       ?.trim()
-      .slice(0, 80) ?? "Untitled decision";
+      .slice(0, 80) ?? tr.chat.untitled;
     setTitle(firstLine);
     setState("editing");
   }
@@ -392,7 +396,7 @@ function SaveDecisionButton({
   if (state === "saved") {
     return (
       <div className="mt-3 inline-flex items-center gap-1.5 text-xs text-accent">
-        ✓ Saved to your decisions log
+        ✓ {tr.chat.savedToLog}
       </div>
     );
   }
@@ -404,7 +408,7 @@ function SaveDecisionButton({
           autoFocus
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="Short title for this decision…"
+          placeholder={tr.chat.titlePlaceholder}
           className="min-w-0 flex-1 rounded-md border border-white/10 bg-ink-900 px-2.5 py-1.5 text-xs text-ink-50 outline-none focus:border-accent/50"
         />
         <button
@@ -412,13 +416,13 @@ function SaveDecisionButton({
           disabled={state === "saving" || !title.trim()}
           className="rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-ink-950 transition hover:bg-accent-soft disabled:opacity-50"
         >
-          {state === "saving" ? "Saving…" : "Save"}
+          {state === "saving" ? tr.chat.saving : tr.chat.save}
         </button>
         <button
           onClick={() => setState("idle")}
           className="rounded-md border border-white/10 px-3 py-1.5 text-xs text-ink-300 transition hover:border-white/25"
         >
-          Cancel
+          {tr.chat.cancel}
         </button>
       </div>
     );
@@ -432,7 +436,7 @@ function SaveDecisionButton({
       <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
         <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-3-5 3V4z" />
       </svg>
-      Save as decision
+      {tr.chat.saveAsDecision}
     </button>
   );
 }
