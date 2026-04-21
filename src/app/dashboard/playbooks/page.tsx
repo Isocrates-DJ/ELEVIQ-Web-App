@@ -2,9 +2,13 @@ import Link from "next/link";
 import { requireUser } from "@/lib/auth";
 import { PLAYBOOKS } from "@/lib/playbooks";
 import { getAgentBySlug } from "@/lib/agents";
+import { getLocale } from "@/lib/locale";
+import { t } from "@/lib/i18n";
 
 export default async function PlaybooksPage() {
   await requireUser();
+  const locale = await getLocale();
+  const tr = t(locale);
 
   const audiences = Array.from(new Set(PLAYBOOKS.map((p) => p.audience)));
 
@@ -13,20 +17,17 @@ export default async function PlaybooksPage() {
       <div className="flex flex-col gap-3">
         <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
           <span className="h-1.5 w-1.5 bg-accent" />
-          Playbooks · {PLAYBOOKS.length}
+          {tr.playbooks.kicker(PLAYBOOKS.length)}
         </div>
         <h1 className="text-balance text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-50">
-          Proven workflows, not blank pages.
+          {tr.playbooks.headline}
         </h1>
-        <p className="max-w-2xl text-ink-300">
-          Each playbook is a structured sequence of prompts the agents have been tuned to answer
-          well. Pick one, follow the steps, get to the outcome. Stop staring at a cursor.
-        </p>
+        <p className="max-w-2xl text-ink-300">{tr.playbooks.intro}</p>
       </div>
 
       <div className="mt-12 flex items-center gap-3 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-500">
         <span aria-hidden className="h-px w-8 bg-white/10" />
-        Filter · audience
+        {tr.playbooks.filterAudience}
         <div className="flex flex-wrap gap-1.5">
           {audiences.map((a) => (
             <span
@@ -67,18 +68,14 @@ export default async function PlaybooksPage() {
               </p>
 
               <div className="mt-5 flex items-center gap-4 text-[0.65rem] font-medium uppercase tracking-[0.18em] text-ink-500">
-                <span>
-                  {p.steps.length} steps · ~{p.estMinutes} min
-                </span>
+                <span>{tr.playbooks.steps(p.steps.length, p.estMinutes)}</span>
                 <span aria-hidden className="h-px flex-1 bg-white/10" />
-                <span>{agent?.name.split(" ")[0] ?? "Agent"}</span>
+                <span>{agent?.name.split(" ")[0] ?? tr.agents.agentLabel}</span>
               </div>
 
               <div className="mt-6 flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-ink-400 transition group-hover:text-accent">
-                Run this playbook
-                <span aria-hidden className="transition group-hover:translate-x-0.5">
-                  →
-                </span>
+                {tr.playbooks.runPlaybook}
+                <span aria-hidden className="transition group-hover:translate-x-0.5">→</span>
               </div>
             </Link>
           );
@@ -87,9 +84,9 @@ export default async function PlaybooksPage() {
 
       <div className="mt-12 flex flex-wrap items-center gap-3 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-500">
         <span aria-hidden className="h-px flex-1 bg-white/10" />
-        Missing a playbook?{" "}
+        {tr.playbooks.missingPlaybook}{" "}
         <a href="mailto:hello@eleviq.com" className="text-accent hover:underline">
-          Request one →
+          {tr.playbooks.requestOne}
         </a>
         <span aria-hidden className="h-px flex-1 bg-white/10" />
       </div>

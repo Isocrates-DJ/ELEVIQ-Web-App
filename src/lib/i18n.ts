@@ -17,10 +17,8 @@ const dict = {
       placeholder: (agent: string) =>
         `Ask the ${agent}…  (Enter to send, Shift+Enter for newline)`,
       quotaPlaceholder: "Monthly quota reached.",
-      quotaExhausted: (limit: number) =>
-        `You've used all ${limit} messages this month.`,
-      upgradeCta: (limit: number | string) =>
-        `Upgrade to Pro for ${limit} per month.`,
+      quotaExhausted: (limit: number) => `You've used all ${limit} messages this month.`,
+      upgradeCta: (limit: number | string) => `Upgrade to Pro for ${limit} per month.`,
       genericError: "Something went wrong.",
       streamingUnsupported: "Streaming not supported.",
       networkError: "Network error.",
@@ -62,6 +60,44 @@ const dict = {
       freePlanBody: (free: number | string, pro: number | string) =>
         `Free accounts get ${free} messages/month to test the quality. Upgrade to Pro for ${pro} messages/month across all agents.`,
     },
+    agents: {
+      allAgents: "All agents",
+      agentLabel: "Agent",
+      newConversation: "New conversation",
+      runPlaybook: "Run a playbook",
+      history: "History",
+      noHistory: "Nothing yet. Start a conversation.",
+      untitledConversation: "Untitled conversation",
+    },
+    decisions: {
+      kicker: (count: number) => `Decisions log · ${count}`,
+      headline: "Your compounding playbook.",
+      intro:
+        "Every recommendation you save from an agent lands here. The agents reference these decisions in future chats — so instead of re-explaining, the advice just gets sharper.",
+      emptyKicker: "Empty · 0 decisions",
+      emptyTitle: "No decisions yet.",
+      emptyBodyBefore: "When an agent gives you a recommendation worth acting on, hit",
+      emptyBodyAfter:
+        "under its reply. It'll appear here and inform every future conversation.",
+      startConversation: "Start a conversation →",
+    },
+    playbooks: {
+      kicker: (count: number) => `Playbooks · ${count}`,
+      headline: "Proven workflows, not blank pages.",
+      intro:
+        "Each playbook is a structured sequence of prompts the agents have been tuned to answer well. Pick one, follow the steps, get to the outcome. Stop staring at a cursor.",
+      filterAudience: "Filter · audience",
+      steps: (n: number, min: number) => `${n} steps · ~${min} min`,
+      runPlaybook: "Run this playbook",
+      missingPlaybook: "Missing a playbook?",
+      requestOne: "Request one →",
+    },
+    profile: {
+      kicker: "Business profile · input",
+      headline: "Teach the agents about your business.",
+      intro:
+        "Fill this in once. Every agent will know your business instantly — no more re-explaining yourself in each chat. The more specific, the sharper the advice.",
+    },
   },
   nl: {
     common: {
@@ -77,8 +113,7 @@ const dict = {
       quotaPlaceholder: "Maandlimiet bereikt.",
       quotaExhausted: (limit: number) =>
         `Je hebt deze maand alle ${limit} berichten gebruikt.`,
-      upgradeCta: (limit: number | string) =>
-        `Upgrade naar Pro voor ${limit} per maand.`,
+      upgradeCta: (limit: number | string) => `Upgrade naar Pro voor ${limit} per maand.`,
       genericError: "Er is iets misgegaan.",
       streamingUnsupported: "Streaming wordt niet ondersteund.",
       networkError: "Netwerkfout.",
@@ -119,6 +154,45 @@ const dict = {
       freePlanTitle: "Je zit op het Gratis abonnement",
       freePlanBody: (free: number | string, pro: number | string) =>
         `Gratis accounts krijgen ${free} berichten/maand om de kwaliteit te testen. Upgrade naar Pro voor ${pro} berichten/maand bij alle agents.`,
+    },
+    agents: {
+      allAgents: "Alle agents",
+      agentLabel: "Agent",
+      newConversation: "Nieuw gesprek",
+      runPlaybook: "Voer een playbook uit",
+      history: "Geschiedenis",
+      noHistory: "Nog niets. Start een gesprek.",
+      untitledConversation: "Naamloos gesprek",
+    },
+    decisions: {
+      kicker: (count: number) => `Beslissingenlogboek · ${count}`,
+      headline: "Jouw samengesteld draaiboek.",
+      intro:
+        "Elke aanbeveling die je opslaat van een agent komt hier terecht. De agents raadplegen deze beslissingen in toekomstige chats — in plaats van steeds opnieuw uitleggen, worden de adviezen alleen maar scherper.",
+      emptyKicker: "Leeg · 0 beslissingen",
+      emptyTitle: "Nog geen beslissingen.",
+      emptyBodyBefore:
+        "Wanneer een agent een aanbeveling doet die actie verdient, klik op",
+      emptyBodyAfter:
+        "onder het antwoord. Het verschijnt hier en informeert elk toekomstig gesprek.",
+      startConversation: "Start een gesprek →",
+    },
+    playbooks: {
+      kicker: (count: number) => `Playbooks · ${count}`,
+      headline: "Bewezen workflows, geen blanco pagina's.",
+      intro:
+        "Elke playbook is een gestructureerde reeks prompts waar de agents goed op zijn afgestemd. Kies er een, volg de stappen, bereik het resultaat. Stop met staren naar een leeg scherm.",
+      filterAudience: "Filter · doelgroep",
+      steps: (n: number, min: number) => `${n} stappen · ~${min} min`,
+      runPlaybook: "Voer deze playbook uit",
+      missingPlaybook: "Mist er een playbook?",
+      requestOne: "Vraag er een aan →",
+    },
+    profile: {
+      kicker: "Bedrijfsprofiel · invoer",
+      headline: "Leer de agents alles over jouw bedrijf.",
+      intro:
+        "Vul dit één keer in. Elke agent kent dan direct je bedrijf — geen eindeloze herhaling meer in elke chat. Hoe specifieker, hoe scherper het advies.",
     },
   },
 };

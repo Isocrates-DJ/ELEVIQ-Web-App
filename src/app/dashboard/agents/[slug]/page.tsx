@@ -6,6 +6,8 @@ import { getAgentBySlug, AGENTS } from "@/lib/agents";
 import { getUsage } from "@/lib/rate-limit";
 import { ChatWindow } from "@/components/ChatWindow";
 import { getPlaybookBySlug } from "@/lib/playbooks";
+import { getLocale } from "@/lib/locale";
+import { t } from "@/lib/i18n";
 
 type PageProps = {
   params: { slug: string };
@@ -16,6 +18,9 @@ export default async function AgentChatPage({ params, searchParams }: PageProps)
   const user = await requireUser();
   const agent = getAgentBySlug(params.slug);
   if (!agent) notFound();
+
+  const locale = await getLocale();
+  const tr = t(locale);
 
   const [conversations, usage, initialConversation] = await Promise.all([
     prisma.conversation.findMany({
@@ -56,12 +61,12 @@ export default async function AgentChatPage({ params, searchParams }: PageProps)
           className="mb-6 inline-flex items-center gap-1.5 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-400 transition hover:text-accent"
         >
           <span aria-hidden>←</span>
-          All agents
+          {tr.agents.allAgents}
         </Link>
 
         <div className="mb-5">
           <div className="text-[0.7rem] font-medium uppercase tracking-[0.22em] text-ink-500">
-            Agent · {agentCode}
+            {tr.agents.agentLabel} · {agentCode}
           </div>
           <h2 className="mt-2 text-base font-semibold leading-tight tracking-tight text-ink-50">
             {agent.name}
@@ -74,24 +79,24 @@ export default async function AgentChatPage({ params, searchParams }: PageProps)
           className="mb-3 flex items-center justify-center gap-2 border border-white/10 bg-white/[0.02] py-2.5 text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-ink-100 transition hover:border-accent/60 hover:text-accent"
         >
           <span aria-hidden>+</span>
-          New conversation
+          {tr.agents.newConversation}
         </Link>
         <Link
           href="/dashboard/playbooks"
           className="mb-6 flex items-center justify-center gap-2 py-2 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-ink-400 transition hover:text-accent"
         >
           <span aria-hidden>⟶</span>
-          Run a playbook
+          {tr.agents.runPlaybook}
         </Link>
 
         <div className="mb-3 flex items-center gap-2 px-1 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-ink-500">
-          History
+          {tr.agents.history}
           <span aria-hidden className="h-px flex-1 bg-white/10" />
           <span className="tabular-nums">{conversations.length}</span>
         </div>
         <div className="flex-1 space-y-px overflow-y-auto">
           {conversations.length === 0 && (
-            <p className="px-1 text-xs text-ink-500">Nothing yet. Start a conversation.</p>
+            <p className="px-1 text-xs text-ink-500">{tr.agents.noHistory}</p>
           )}
           {conversations.map((c) => {
             const isActive = c.id === searchParams.c;
@@ -111,7 +116,9 @@ export default async function AgentChatPage({ params, searchParams }: PageProps)
                     isActive ? "bg-accent" : "bg-white/10 group-hover:bg-white/30"
                   }`}
                 />
-                <span className="truncate">{c.title ?? "Untitled conversation"}</span>
+                <span className="truncate">
+                  {c.title ?? tr.agents.untitledConversation}
+                </span>
               </Link>
             );
           })}
