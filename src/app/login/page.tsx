@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Logo, LogoMark } from "@/components/Logo";
+import { useLocale } from "@/components/LocaleProvider";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { tr } = useLocale();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -24,8 +26,8 @@ export default function LoginPage() {
       }),
     });
     if (!res.ok) {
-      const data = await res.json().catch(() => ({ error: "Something went wrong." }));
-      setError(data.error ?? "Something went wrong.");
+      const data = await res.json().catch(() => ({ error: tr.auth.genericError }));
+      setError(data.error ?? tr.auth.genericError);
       setLoading(false);
       return;
     }
@@ -50,17 +52,17 @@ export default function LoginPage() {
           <CornerMarker />
           <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
             <span className="h-1.5 w-1.5 bg-accent" />
-            Returning operator
+            {tr.auth.loginKicker}
           </div>
           <h1 className="mt-3 text-2xl font-semibold tracking-[-0.02em] text-ink-50">
-            Welcome back
+            {tr.auth.loginHeadline}
           </h1>
-          <p className="mt-2 text-sm text-ink-300">Log in to your Eleviq workspace.</p>
+          <p className="mt-2 text-sm text-ink-300">{tr.auth.loginIntro}</p>
 
           <form onSubmit={onSubmit} className="mt-8 space-y-4">
             <label className="block">
               <span className="mb-1.5 block text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-300">
-                Email
+                {tr.auth.email}
               </span>
               <input
                 name="email"
@@ -72,7 +74,7 @@ export default function LoginPage() {
             </label>
             <label className="block">
               <span className="mb-1.5 block text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-300">
-                Password
+                {tr.auth.password}
               </span>
               <input
                 name="password"
@@ -94,14 +96,14 @@ export default function LoginPage() {
               disabled={loading}
               className="w-full bg-accent py-3 text-sm font-semibold uppercase tracking-[0.1em] text-ink-950 transition hover:bg-accent-soft disabled:opacity-60"
             >
-              {loading ? "Logging in…" : "Log in →"}
+              {loading ? tr.auth.loginSubmitting : tr.auth.loginSubmit}
             </button>
           </form>
 
           <p className="mt-6 text-center text-sm text-ink-300">
-            No account?{" "}
+            {tr.auth.noAccount}{" "}
             <Link href="/signup" className="font-medium text-accent hover:underline">
-              Create one
+              {tr.auth.createOne}
             </Link>
           </p>
         </div>

@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Logo, LogoMark } from "@/components/Logo";
+import { useLocale } from "@/components/LocaleProvider";
 
 export default function SignupPage() {
   const router = useRouter();
+  const { tr } = useLocale();
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -26,8 +28,8 @@ export default function SignupPage() {
       body: JSON.stringify(payload),
     });
     if (!res.ok) {
-      const data = await res.json().catch(() => ({ error: "Something went wrong." }));
-      setError(data.error ?? "Something went wrong.");
+      const data = await res.json().catch(() => ({ error: tr.auth.genericError }));
+      setError(data.error ?? tr.auth.genericError);
       setLoading(false);
       return;
     }
@@ -52,20 +54,18 @@ export default function SignupPage() {
           <CornerMarker />
           <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
             <span className="h-1.5 w-1.5 bg-accent" />
-            New account
+            {tr.auth.signupKicker}
           </div>
           <h1 className="mt-3 text-2xl font-semibold tracking-[-0.02em] text-ink-50">
-            Create your account
+            {tr.auth.signupHeadline}
           </h1>
-          <p className="mt-2 text-sm text-ink-300">
-            Start free — 5 messages included. Upgrade to Pro anytime.
-          </p>
+          <p className="mt-2 text-sm text-ink-300">{tr.auth.signupIntro}</p>
 
           <form onSubmit={onSubmit} className="mt-8 space-y-4">
-            <Field label="Your name (optional)">
+            <Field label={tr.auth.nameLabel}>
               <input name="name" type="text" autoComplete="name" className={inputCls} />
             </Field>
-            <Field label="Email">
+            <Field label={tr.auth.email}>
               <input
                 name="email"
                 type="email"
@@ -74,7 +74,7 @@ export default function SignupPage() {
                 className={inputCls}
               />
             </Field>
-            <Field label="Password (min 8 characters)">
+            <Field label={tr.auth.passwordLabel}>
               <input
                 name="password"
                 type="password"
@@ -96,14 +96,14 @@ export default function SignupPage() {
               disabled={loading}
               className="w-full bg-accent py-3 text-sm font-semibold uppercase tracking-[0.1em] text-ink-950 transition hover:bg-accent-soft disabled:opacity-60"
             >
-              {loading ? "Creating…" : "Create account →"}
+              {loading ? tr.auth.signupSubmitting : tr.auth.signupSubmit}
             </button>
           </form>
 
           <p className="mt-6 text-center text-sm text-ink-300">
-            Already have an account?{" "}
+            {tr.auth.hasAccount}{" "}
             <Link href="/login" className="font-medium text-accent hover:underline">
-              Log in
+              {tr.auth.logIn}
             </Link>
           </p>
         </div>
