@@ -8,11 +8,14 @@ export default async function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
-      <p className="text-sm uppercase tracking-widest text-accent">Business profile</p>
-      <h1 className="mt-2 text-3xl font-semibold tracking-tight text-ink-50 md:text-4xl">
+      <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
+        <span className="h-1.5 w-1.5 bg-accent" />
+        Business profile · input
+      </div>
+      <h1 className="mt-3 text-balance text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-50">
         Teach the agents about your business.
       </h1>
-      <p className="mt-3 text-ink-300">
+      <p className="mt-4 max-w-2xl text-ink-300">
         Fill this in once. Every agent will know your business instantly — no more re-explaining
         yourself in each chat. The more specific, the sharper the advice.
       </p>

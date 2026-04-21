@@ -42,44 +42,55 @@ export function DecisionList({ decisions }: { decisions: Decision[] }) {
   }
 
   return (
-    <div className="mt-10 space-y-4">
-      {decisions.map((d) => {
+    <div className="mt-10 grid gap-px bg-white/5">
+      {decisions.map((d, i) => {
         const isOpen = expanded === d.id;
         const statusColor =
           d.status === "shipped"
             ? "text-accent"
             : d.status === "abandoned"
-              ? "text-ink-400"
+              ? "text-ink-500"
               : "text-amber-300";
+        const statusDot =
+          d.status === "shipped"
+            ? "bg-accent"
+            : d.status === "abandoned"
+              ? "bg-ink-500"
+              : "bg-amber-300";
+        const num = String(i + 1).padStart(3, "0");
 
         return (
           <div
             key={d.id}
-            className={`rounded-xl border p-5 transition ${
-              d.status === "abandoned"
-                ? "border-white/5 bg-white/[0.01] opacity-60"
-                : "border-white/10 bg-white/[0.02]"
+            className={`relative bg-ink-950 p-6 transition ${
+              d.status === "abandoned" ? "opacity-50" : "hover:bg-ink-900/60"
             }`}
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 text-xs text-ink-400">
-                  <span className="uppercase tracking-widest">{d.agentName}</span>
-                  <span>·</span>
-                  <span>{new Date(d.createdAt).toLocaleDateString()}</span>
-                  <span>·</span>
-                  <span className={`font-medium uppercase tracking-widest ${statusColor}`}>
+                <div className="flex flex-wrap items-center gap-3 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-500">
+                  <span className="tabular-nums text-ink-400">D-{num}</span>
+                  <span aria-hidden>·</span>
+                  <span>{d.agentName}</span>
+                  <span aria-hidden>·</span>
+                  <span className="tabular-nums">
+                    {new Date(d.createdAt).toLocaleDateString()}
+                  </span>
+                  <span className={`flex items-center gap-1.5 ${statusColor}`}>
+                    <span aria-hidden className={`h-1.5 w-1.5 ${statusDot}`} />
                     {d.status}
                   </span>
                 </div>
-                <h3 className="mt-1 text-base font-semibold text-ink-50">{d.title}</h3>
+                <h3 className="mt-2 text-base font-semibold tracking-tight text-ink-50">
+                  {d.title}
+                </h3>
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 text-xs">
+              <div className="flex flex-wrap items-center gap-1.5 text-[0.7rem] font-medium uppercase tracking-[0.12em]">
                 {d.status !== "shipped" && (
                   <button
                     disabled={busyId === d.id}
                     onClick={() => setStatus(d.id, "shipped")}
-                    className="rounded-md border border-accent/40 bg-accent/10 px-2.5 py-1 font-medium text-accent transition hover:bg-accent/20 disabled:opacity-50"
+                    className="border border-accent/40 bg-accent/10 px-3 py-1.5 text-accent transition hover:bg-accent/20 disabled:opacity-50"
                   >
                     Mark shipped
                   </button>
@@ -88,7 +99,7 @@ export function DecisionList({ decisions }: { decisions: Decision[] }) {
                   <button
                     disabled={busyId === d.id}
                     onClick={() => setStatus(d.id, "active")}
-                    className="rounded-md border border-white/15 px-2.5 py-1 text-ink-200 transition hover:border-white/30 disabled:opacity-50"
+                    className="border border-white/15 px-3 py-1.5 text-ink-200 transition hover:border-white/30 disabled:opacity-50"
                   >
                     Reactivate
                   </button>
@@ -97,7 +108,7 @@ export function DecisionList({ decisions }: { decisions: Decision[] }) {
                   <button
                     disabled={busyId === d.id}
                     onClick={() => setStatus(d.id, "abandoned")}
-                    className="rounded-md border border-white/15 px-2.5 py-1 text-ink-300 transition hover:border-white/30 disabled:opacity-50"
+                    className="border border-white/15 px-3 py-1.5 text-ink-300 transition hover:border-white/30 disabled:opacity-50"
                   >
                     Drop
                   </button>
@@ -105,7 +116,7 @@ export function DecisionList({ decisions }: { decisions: Decision[] }) {
                 <button
                   disabled={busyId === d.id}
                   onClick={() => remove(d.id)}
-                  className="rounded-md border border-red-500/30 bg-red-500/5 px-2.5 py-1 text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"
+                  className="border border-red-500/30 bg-red-500/5 px-3 py-1.5 text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"
                   aria-label="Delete"
                 >
                   Delete
@@ -121,17 +132,17 @@ export function DecisionList({ decisions }: { decisions: Decision[] }) {
               <p className="mt-3 line-clamp-3 text-sm text-ink-200">{d.summary}</p>
             )}
 
-            <div className="mt-3 flex items-center justify-between text-xs text-ink-400">
+            <div className="mt-4 flex items-center justify-between gap-3 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-ink-500">
               <button
                 onClick={() => setExpanded(isOpen ? null : d.id)}
-                className="text-ink-300 transition hover:text-ink-100"
+                className="transition hover:text-ink-100"
               >
                 {isOpen ? "Show less" : "Show more"}
               </button>
               {d.conversationId && (
                 <Link
                   href={`/dashboard/agents/${d.agentSlug}?c=${d.conversationId}`}
-                  className="text-accent hover:underline"
+                  className="text-accent transition hover:text-accent-soft"
                 >
                   Open conversation →
                 </Link>

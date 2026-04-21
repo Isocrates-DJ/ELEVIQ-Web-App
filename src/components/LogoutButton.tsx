@@ -12,7 +12,7 @@ export function LogoutButton() {
   return (
     <button
       onClick={onLogout}
-      className="text-sm text-ink-300 transition hover:text-ink-50"
+      className="text-[0.7rem] font-medium uppercase tracking-[0.14em] text-ink-400 transition hover:text-accent"
     >
       Log out
     </button>

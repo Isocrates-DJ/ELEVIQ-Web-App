@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { LogoMark } from "@/components/Logo";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -103,10 +104,7 @@ export function ChatWindow({
               setMessages((prev) => {
                 const last = prev[prev.length - 1];
                 if (!last || last.role !== "assistant") return prev;
-                return [
-                  ...prev.slice(0, -1),
-                  { ...last, content: last.content + evt.text },
-                ];
+                return [...prev.slice(0, -1), { ...last, content: last.content + evt.text }];
               });
             } else if (evt.type === "error") {
               setError(evt.message ?? "The agent hit an error.");
@@ -153,8 +151,13 @@ export function ChatWindow({
       {/* Mobile header */}
       <div className="flex items-center justify-between border-b border-white/5 px-6 py-3 md:hidden">
         <div>
-          <div className="text-sm font-semibold text-ink-50">{agentName}</div>
-          <div className="text-xs text-accent">{agentTagline}</div>
+          <div className="text-[0.65rem] font-medium uppercase tracking-[0.22em] text-ink-500">
+            Agent
+          </div>
+          <div className="mt-0.5 text-sm font-semibold text-ink-50">{agentName}</div>
+        </div>
+        <div className="text-[0.65rem] font-medium uppercase tracking-[0.18em] text-accent">
+          {agentTagline}
         </div>
       </div>
 
@@ -196,7 +199,7 @@ export function ChatWindow({
       <div className="border-t border-white/5 px-4 py-4 md:px-10 md:py-5">
         <div className="mx-auto max-w-3xl">
           {error && (
-            <div className="mb-3 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+            <div className="mb-3 border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
               {error}
               {!isPro && error.toLowerCase().includes("upgrade") && (
                 <>
@@ -210,8 +213,8 @@ export function ChatWindow({
           )}
 
           {quotaExhausted && !error && (
-            <div className="mb-3 rounded-md border border-accent/30 bg-accent/5 px-3 py-2 text-sm text-ink-200">
-              You've used all {usage.limit} messages this month.{" "}
+            <div className="mb-3 border border-accent/30 bg-accent/5 px-3 py-2 text-sm text-ink-200">
+              You&apos;ve used all {usage.limit} messages this month.{" "}
               {!isPro && (
                 <a href="/pricing" className="font-medium text-accent underline">
                   Upgrade to Pro for {process.env.NEXT_PUBLIC_PRO_LIMIT ?? 100} per month.
@@ -233,22 +236,23 @@ export function ChatWindow({
                   ? "Monthly quota reached."
                   : `Ask the ${agentName}…  (Enter to send, Shift+Enter for newline)`
               }
-              className="w-full resize-none rounded-xl border border-white/10 bg-ink-900 px-4 py-3 pr-14 text-ink-50 outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20 disabled:opacity-60"
+              className="w-full resize-none border border-white/10 bg-ink-900 px-4 py-3 pr-20 text-ink-50 outline-none transition focus:border-accent/60 focus:ring-1 focus:ring-accent/30 disabled:opacity-60"
             />
             <button
               type="submit"
               disabled={!input.trim() || isStreaming || quotaExhausted}
-              className="absolute bottom-2.5 right-2.5 rounded-md bg-accent px-3.5 py-1.5 text-sm font-semibold text-ink-950 transition hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40"
+              className="absolute bottom-2.5 right-2.5 bg-accent px-4 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-ink-950 transition hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {isStreaming ? "…" : "Send"}
+              {isStreaming ? "…" : "Send →"}
             </button>
           </form>
 
-          <div className="mt-2 flex justify-between text-[0.7rem] text-ink-500">
-            <span>
-              {usage.used}/{usage.limit} messages this month
+          <div className="mt-3 flex items-center gap-3 text-[0.65rem] font-medium uppercase tracking-[0.18em] text-ink-500">
+            <span className="tabular-nums">
+              {usage.used} / {usage.limit} · messages
             </span>
-            <span>{isPro ? "Pro" : "Free"} plan</span>
+            <span aria-hidden className="h-px flex-1 bg-white/10" />
+            <span>{isPro ? "PRO" : "FREE"}</span>
           </div>
         </div>
       </div>
@@ -268,25 +272,42 @@ function EmptyState({
   onPick: (s: string) => void;
 }) {
   return (
-    <div className="mx-auto max-w-2xl py-12 text-center animate-fade-in">
-      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-deep shadow-glow">
-        <span className="text-xl font-bold text-ink-950">E</span>
+    <div className="mx-auto max-w-2xl py-10 text-center animate-fade-in">
+      <div className="mx-auto flex h-14 w-16 items-center justify-center border border-accent/30 bg-accent/5 text-accent">
+        <LogoMark className="h-9 w-11" />
       </div>
-      <h2 className="mt-5 text-2xl font-semibold tracking-tight text-ink-50">{agentName}</h2>
-      <p className="mt-1 text-sm text-accent">{agentTagline}</p>
+      <div className="mt-6 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
+        {agentTagline}
+      </div>
+      <h2 className="mt-2 text-2xl font-semibold tracking-[-0.02em] text-ink-50">{agentName}</h2>
       <p className="mx-auto mt-4 max-w-md text-sm text-ink-300">
-        Ask anything. The more context you give — your business, what you're wrestling with,
-        what you've tried — the sharper the answer.
+        Ask anything. The more context you give — your business, what you&apos;re wrestling with,
+        what you&apos;ve tried — the sharper the answer.
       </p>
 
-      <div className="mt-8 grid gap-2.5 text-left">
-        {starters.map((s) => (
+      <div className="mt-8 flex items-center gap-3 text-[0.65rem] font-medium uppercase tracking-[0.22em] text-ink-500">
+        <span aria-hidden className="h-px flex-1 bg-white/10" />
+        Try one
+        <span aria-hidden className="h-px flex-1 bg-white/10" />
+      </div>
+
+      <div className="mt-5 grid gap-px bg-white/5 text-left">
+        {starters.map((s, i) => (
           <button
             key={s}
             onClick={() => onPick(s)}
-            className="rounded-xl border border-white/10 bg-white/[0.02] px-4 py-3 text-sm text-ink-200 transition hover:border-accent/40 hover:bg-white/[0.05] hover:text-ink-50"
+            className="group flex items-start gap-3 bg-ink-950 px-4 py-3 text-sm text-ink-200 transition hover:bg-ink-900/70 hover:text-ink-50"
           >
-            {s}
+            <span className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-500 tabular-nums">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <span className="flex-1">{s}</span>
+            <span
+              aria-hidden
+              className="text-ink-500 transition group-hover:translate-x-0.5 group-hover:text-accent"
+            >
+              →
+            </span>
           </button>
         ))}
       </div>
@@ -312,7 +333,7 @@ function MessageBubble({
   if (role === "user") {
     return (
       <div className="flex justify-end animate-fade-in">
-        <div className="max-w-[85%] rounded-2xl rounded-br-md bg-accent/15 border border-accent/20 px-4 py-2.5 text-[0.95rem] text-ink-50">
+        <div className="max-w-[85%] border border-accent/25 bg-accent/10 px-4 py-2.5 text-[0.95rem] text-ink-50">
           {content}
         </div>
       </div>
@@ -321,8 +342,8 @@ function MessageBubble({
 
   return (
     <div className="flex gap-3 animate-fade-in">
-      <div className="mt-1 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-accent to-accent-deep">
-        <span className="text-[0.65rem] font-bold text-ink-950">E</span>
+      <div className="mt-1 flex h-7 w-8 flex-shrink-0 items-center justify-center border border-accent/30 bg-accent/5 text-accent">
+        <LogoMark className="h-4 w-5" />
       </div>
       <div className="prose-chat min-w-0 flex-1 text-[0.95rem] text-ink-100">
         {content ? (
@@ -362,12 +383,13 @@ function SaveDecisionButton({
   const [title, setTitle] = useState("");
 
   function open() {
-    const firstLine = summary
-      .replace(/[#*>`]/g, "")
-      .split("\n")
-      .find((l) => l.trim().length > 0)
-      ?.trim()
-      .slice(0, 80) ?? "Untitled decision";
+    const firstLine =
+      summary
+        .replace(/[#*>`]/g, "")
+        .split("\n")
+        .find((l) => l.trim().length > 0)
+        ?.trim()
+        .slice(0, 80) ?? "Untitled decision";
     setTitle(firstLine);
     setState("editing");
   }
@@ -391,32 +413,33 @@ function SaveDecisionButton({
 
   if (state === "saved") {
     return (
-      <div className="mt-3 inline-flex items-center gap-1.5 text-xs text-accent">
-        ✓ Saved to your decisions log
+      <div className="mt-3 inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-accent">
+        <span className="h-1.5 w-1.5 bg-accent" />
+        Saved to decisions log
       </div>
     );
   }
 
   if (state === "editing" || state === "saving") {
     return (
-      <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg border border-white/10 bg-white/[0.03] p-2">
+      <div className="mt-3 flex flex-wrap items-center gap-2 border border-white/10 bg-white/[0.02] p-2">
         <input
           autoFocus
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           placeholder="Short title for this decision…"
-          className="min-w-0 flex-1 rounded-md border border-white/10 bg-ink-900 px-2.5 py-1.5 text-xs text-ink-50 outline-none focus:border-accent/50"
+          className="min-w-0 flex-1 border border-white/10 bg-ink-900 px-3 py-1.5 text-xs text-ink-50 outline-none focus:border-accent/60"
         />
         <button
           onClick={save}
           disabled={state === "saving" || !title.trim()}
-          className="rounded-md bg-accent px-3 py-1.5 text-xs font-semibold text-ink-950 transition hover:bg-accent-soft disabled:opacity-50"
+          className="bg-accent px-3 py-1.5 text-[0.7rem] font-semibold uppercase tracking-[0.12em] text-ink-950 transition hover:bg-accent-soft disabled:opacity-50"
         >
           {state === "saving" ? "Saving…" : "Save"}
         </button>
         <button
           onClick={() => setState("idle")}
-          className="rounded-md border border-white/10 px-3 py-1.5 text-xs text-ink-300 transition hover:border-white/25"
+          className="border border-white/10 px-3 py-1.5 text-[0.7rem] font-medium uppercase tracking-[0.12em] text-ink-300 transition hover:border-white/30"
         >
           Cancel
         </button>
@@ -427,11 +450,9 @@ function SaveDecisionButton({
   return (
     <button
       onClick={open}
-      className="mt-3 inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.03] px-2.5 py-1 text-xs text-ink-300 transition hover:border-accent/40 hover:text-ink-100"
+      className="group mt-3 inline-flex items-center gap-2 border border-white/10 bg-white/[0.02] px-3 py-1.5 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-ink-300 transition hover:border-accent/60 hover:text-accent"
     >
-      <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" aria-hidden>
-        <path d="M5 4a2 2 0 012-2h6a2 2 0 012 2v14l-5-3-5 3V4z" />
-      </svg>
+      <span aria-hidden className="h-1.5 w-1.5 bg-white/30 transition group-hover:bg-accent" />
       Save as decision
     </button>
   );
@@ -440,7 +461,7 @@ function SaveDecisionButton({
 function Dot({ delay = "0s" }: { delay?: string }) {
   return (
     <span
-      className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent"
+      className="h-1.5 w-1.5 animate-pulse bg-accent"
       style={{ animationDelay: delay }}
     />
   );

@@ -1,21 +1,27 @@
 import Link from "next/link";
 
 export function Logo({ href = "/", size = "default" }: { href?: string; size?: "default" | "lg" }) {
-  const dim = size === "lg" ? "h-9 w-11" : "h-7 w-[34px]";
-  const textSize = size === "lg" ? "text-lg" : "text-base";
+  const markHeight = size === "lg" ? "h-9" : "h-7";
+  const wordHeight = size === "lg" ? "h-9" : "h-7";
 
   return (
     <Link
       href={href}
-      className="group inline-flex items-center gap-2.5 font-semibold tracking-tight"
-      aria-label="Eleviq"
+      className="group inline-flex items-center gap-3"
+      aria-label="Eleviq — Smart Systems. Real Impact."
     >
-      <span className={`${dim} text-accent transition group-hover:text-accent-soft`}>
-        <LogoMark className="h-full w-full" />
-      </span>
-      <span className={`${textSize} text-ink-50`}>
-        ELEVIQ
-      </span>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo-mark.png"
+        alt=""
+        className={`${markHeight} w-auto transition group-hover:brightness-110`}
+      />
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/logo-wordmark.png"
+        alt="ELEVIQ — Smart Systems. Real Impact."
+        className={`${wordHeight} w-auto transition group-hover:brightness-110`}
+      />
     </Link>
   );
 }

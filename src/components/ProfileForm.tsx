@@ -180,15 +180,18 @@ export function ProfileForm({ initial }: { initial: Profile }) {
         <div className="text-sm">
           {error && <span className="text-red-300">{error}</span>}
           {!error && savedAt && (
-            <span className="text-accent">✓ Saved at {savedAt.toLocaleTimeString()}</span>
+            <span className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-accent">
+              <span className="h-1.5 w-1.5 bg-accent" />
+              Saved at {savedAt.toLocaleTimeString()}
+            </span>
           )}
         </div>
         <button
           type="submit"
           disabled={saving}
-          className="rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-ink-950 transition hover:bg-accent-soft disabled:opacity-60"
+          className="bg-accent px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink-950 transition hover:bg-accent-soft disabled:opacity-60"
         >
-          {saving ? "Saving…" : "Save profile"}
+          {saving ? "Saving…" : "Save profile →"}
         </button>
       </div>
     </form>
@@ -206,12 +209,14 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="block text-sm font-medium text-ink-100">{label}</span>
-      {hint && <span className="mb-1.5 block text-xs text-ink-400">{hint}</span>}
-      <div className="mt-1">{children}</div>
+      <span className="block text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-300">
+        {label}
+      </span>
+      {hint && <span className="mb-2 mt-1 block text-xs text-ink-500">{hint}</span>}
+      <div className="mt-1.5">{children}</div>
     </label>
   );
 }
 
 const inputCls =
-  "w-full rounded-md border border-white/10 bg-ink-900 px-3 py-2.5 text-ink-50 outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20";
+  "w-full border border-white/10 bg-ink-900 px-3.5 py-2.5 text-ink-50 outline-none transition focus:border-accent/60 focus:ring-1 focus:ring-accent/30";

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { Logo } from "@/components/Logo";
+import { Logo, LogoMark } from "@/components/Logo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -34,39 +34,57 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-6 py-16">
-      <div className="w-full max-w-md">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-16">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -left-32 -bottom-20 text-accent/[0.05]"
+      >
+        <LogoMark className="h-[520px] w-[624px]" />
+      </div>
+
+      <div className="relative w-full max-w-md">
         <div className="mb-8 flex justify-center">
           <Logo />
         </div>
-        <div className="rounded-2xl border border-white/10 bg-ink-900 p-8 shadow-glow">
-          <h1 className="text-2xl font-semibold tracking-tight text-ink-50">Welcome back</h1>
-          <p className="mt-1 text-sm text-ink-300">Log in to your Eleviq workspace.</p>
+        <div className="relative border border-white/10 bg-ink-900/60 p-8 backdrop-blur-sm">
+          <CornerMarker />
+          <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
+            <span className="h-1.5 w-1.5 bg-accent" />
+            Returning operator
+          </div>
+          <h1 className="mt-3 text-2xl font-semibold tracking-[-0.02em] text-ink-50">
+            Welcome back
+          </h1>
+          <p className="mt-2 text-sm text-ink-300">Log in to your Eleviq workspace.</p>
 
           <form onSubmit={onSubmit} className="mt-8 space-y-4">
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-ink-200">Email</span>
+              <span className="mb-1.5 block text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-300">
+                Email
+              </span>
               <input
                 name="email"
                 type="email"
                 required
                 autoComplete="email"
-                className="w-full rounded-md border border-white/10 bg-ink-800 px-3 py-2.5 text-ink-50 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/30"
+                className={inputCls}
               />
             </label>
             <label className="block">
-              <span className="mb-1.5 block text-sm font-medium text-ink-200">Password</span>
+              <span className="mb-1.5 block text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-300">
+                Password
+              </span>
               <input
                 name="password"
                 type="password"
                 required
                 autoComplete="current-password"
-                className="w-full rounded-md border border-white/10 bg-ink-800 px-3 py-2.5 text-ink-50 outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/30"
+                className={inputCls}
               />
             </label>
 
             {error && (
-              <div className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+              <div className="border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
                 {error}
               </div>
             )}
@@ -74,9 +92,9 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-md bg-accent py-2.5 text-sm font-semibold text-ink-950 transition hover:bg-accent-soft disabled:opacity-60"
+              className="w-full bg-accent py-3 text-sm font-semibold uppercase tracking-[0.1em] text-ink-950 transition hover:bg-accent-soft disabled:opacity-60"
             >
-              {loading ? "Logging in…" : "Log in"}
+              {loading ? "Logging in…" : "Log in →"}
             </button>
           </form>
 
@@ -91,3 +109,17 @@ export default function LoginPage() {
     </main>
   );
 }
+
+function CornerMarker() {
+  return (
+    <>
+      <span aria-hidden className="absolute left-0 top-0 h-3 w-3 border-l border-t border-accent/60" />
+      <span aria-hidden className="absolute right-0 top-0 h-3 w-3 border-r border-t border-accent/60" />
+      <span aria-hidden className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-accent/60" />
+      <span aria-hidden className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-accent/60" />
+    </>
+  );
+}
+
+const inputCls =
+  "w-full border border-white/10 bg-ink-950 px-3.5 py-2.5 text-ink-50 outline-none transition focus:border-accent/60 focus:ring-1 focus:ring-accent/30";

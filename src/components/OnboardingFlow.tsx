@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
-import { Logo } from "@/components/Logo";
+import { Logo, LogoMark } from "@/components/Logo";
 import { AGENTS } from "@/lib/agents";
 
 type ProfileStep = {
@@ -66,50 +66,55 @@ export function OnboardingFlow({ firstName, initial }: Props) {
   }
 
   return (
-    <div className="min-h-screen">
-      <header className="border-b border-white/5 px-6 py-5">
+    <div className="relative min-h-screen overflow-hidden">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -right-40 top-20 text-accent/[0.04]"
+      >
+        <LogoMark className="h-[560px] w-[672px]" />
+      </div>
+
+      <header className="relative border-b border-white/5 px-6 py-5">
         <div className="mx-auto flex max-w-4xl items-center justify-between">
           <Logo />
           <button
             onClick={skip}
-            className="text-sm text-ink-400 transition hover:text-ink-100"
+            className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-400 transition hover:text-accent"
           >
             Skip for now →
           </button>
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-6 py-10 md:py-16">
+      <main className="relative mx-auto max-w-3xl px-6 py-10 md:py-16">
         {/* Progress */}
-        <ol className="mb-12 flex items-center justify-center gap-3 text-xs">
+        <ol className="mb-14 flex items-center justify-center gap-3 text-xs">
           {STEPS.map((s, i) => {
             const active = s.n === step;
             const done = s.n < step;
             return (
               <li key={s.n} className="flex items-center gap-3">
                 <div
-                  className={`flex h-7 w-7 items-center justify-center rounded-full border text-xs font-semibold transition ${
+                  className={`flex h-7 w-7 items-center justify-center border text-[0.7rem] font-semibold tabular-nums transition ${
                     active
                       ? "border-accent bg-accent text-ink-950"
                       : done
-                        ? "border-accent/60 bg-accent/20 text-accent"
-                        : "border-white/15 text-ink-400"
+                        ? "border-accent/60 bg-accent/15 text-accent"
+                        : "border-white/15 text-ink-500"
                   }`}
                 >
-                  {done ? "✓" : s.n}
+                  {done ? "✓" : String(s.n).padStart(2, "0")}
                 </div>
                 <span
-                  className={`hidden font-medium uppercase tracking-widest md:inline ${
-                    active ? "text-ink-50" : done ? "text-accent" : "text-ink-400"
+                  className={`hidden text-[0.7rem] font-medium uppercase tracking-[0.18em] md:inline ${
+                    active ? "text-ink-50" : done ? "text-accent" : "text-ink-500"
                   }`}
                 >
                   {s.title}
                 </span>
                 {i < STEPS.length - 1 && (
                   <div
-                    className={`h-px w-6 transition md:w-10 ${
-                      done ? "bg-accent" : "bg-white/10"
-                    }`}
+                    className={`h-px w-6 transition md:w-10 ${done ? "bg-accent" : "bg-white/10"}`}
                   />
                 )}
               </li>
@@ -147,10 +152,21 @@ export function OnboardingFlow({ firstName, initial }: Props) {
           />
         )}
 
-        <div className="mt-10 text-center text-xs text-ink-500">
-          Everything you enter stays private to your workspace.
+        <div className="mt-12 flex items-center gap-3 text-[0.65rem] font-medium uppercase tracking-[0.18em] text-ink-500">
+          <span aria-hidden className="h-px flex-1 bg-white/10" />
+          Everything you enter stays private to your workspace
+          <span aria-hidden className="h-px flex-1 bg-white/10" />
         </div>
       </main>
+    </div>
+  );
+}
+
+function StepEyebrow({ n, total, label }: { n: number; total: number; label: string }) {
+  return (
+    <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
+      <span className="h-1.5 w-1.5 bg-accent" />
+      Step {String(n).padStart(2, "0")} / {String(total).padStart(2, "0")} · {label}
     </div>
   );
 }
@@ -174,15 +190,16 @@ function StepOne({
 
   return (
     <div className="animate-fade-in">
-      <h1 className="text-3xl font-semibold tracking-tight text-ink-50 md:text-4xl">
+      <StepEyebrow n={1} total={3} label="Context input" />
+      <h1 className="mt-3 text-balance text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-50">
         {firstName ? `Welcome, ${firstName}.` : "Welcome."}
       </h1>
-      <p className="mt-3 text-ink-300">
+      <p className="mt-4 max-w-2xl text-ink-300">
         Two minutes now saves you hours later. The agents read this before every answer — the more
         specific, the sharper the advice. You can expand it anytime from your profile.
       </p>
 
-      <div className="mt-8 space-y-5">
+      <div className="mt-8 space-y-6">
         <Field
           label="What does your business do? (one sentence)"
           hint="Plain language. How you'd describe it at a dinner."
@@ -233,16 +250,16 @@ function StepOne({
       </div>
 
       {error && (
-        <div className="mt-4 rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+        <div className="mt-4 border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
           {error}
         </div>
       )}
 
-      <div className="mt-8 flex items-center justify-end">
+      <div className="mt-10 flex items-center justify-end">
         <button
           onClick={onContinue}
           disabled={busy || !canContinue}
-          className="rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-ink-950 transition hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
+          className="bg-accent px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-ink-950 transition hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
         >
           {busy ? "Saving…" : "Continue →"}
         </button>
@@ -264,52 +281,82 @@ function StepTwo({
 }) {
   return (
     <div className="animate-fade-in">
-      <h1 className="text-3xl font-semibold tracking-tight text-ink-50 md:text-4xl">
+      <StepEyebrow n={2} total={3} label="The specialists" />
+      <h1 className="mt-3 text-balance text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-50">
         Meet your specialists.
       </h1>
-      <p className="mt-3 text-ink-300">
+      <p className="mt-4 max-w-2xl text-ink-300">
         Three agents, each tuned for a different discipline. Pick whichever fits the problem —
         they share context, so nothing gets lost between them.
       </p>
 
-      <div className="mt-8 space-y-4">
-        {AGENTS.map((a) => {
+      <div className="mt-10 grid gap-px bg-white/5">
+        {AGENTS.map((a, idx) => {
           const isRecommended = a.slug === recommendedSlug;
+          const num = String(idx + 1).padStart(2, "0");
           return (
             <div
               key={a.slug}
-              className={`relative overflow-hidden rounded-2xl border p-6 transition ${
-                isRecommended
-                  ? "border-accent/50 bg-gradient-to-br from-accent/10 to-transparent shadow-glow"
-                  : "border-white/10 bg-white/[0.02]"
+              className={`relative p-6 ${
+                isRecommended ? "bg-ink-900/70" : "bg-ink-950"
               }`}
             >
               {isRecommended && (
-                <div className="absolute right-5 top-5 rounded-full border border-accent/40 bg-accent/15 px-2.5 py-0.5 text-[0.65rem] font-semibold uppercase tracking-widest text-accent">
-                  Recommended for you
-                </div>
+                <>
+                  <span
+                    aria-hidden
+                    className="absolute left-0 top-0 h-3 w-3 border-l border-t border-accent/60"
+                  />
+                  <span
+                    aria-hidden
+                    className="absolute right-0 top-0 h-3 w-3 border-r border-t border-accent/60"
+                  />
+                  <span
+                    aria-hidden
+                    className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-accent/60"
+                  />
+                  <span
+                    aria-hidden
+                    className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-accent/60"
+                  />
+                </>
               )}
-              <h3 className="text-lg font-semibold text-ink-50">{a.name}</h3>
+              <div className="flex items-center justify-between">
+                <span className="text-[0.7rem] font-medium uppercase tracking-[0.22em] text-ink-500">
+                  Agent · {num}
+                </span>
+                {isRecommended && (
+                  <span className="inline-flex items-center gap-1.5 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-accent">
+                    <span className="h-1.5 w-1.5 bg-accent" />
+                    Recommended for you
+                  </span>
+                )}
+              </div>
+              <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink-50">{a.name}</h3>
               <p className="mt-1 text-sm font-medium text-accent">{a.tagline}</p>
-              <p className="mt-3 text-sm text-ink-200">{a.description}</p>
+              <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-ink-300">
+                {a.description}
+              </p>
               {isRecommended && (
-                <p className="mt-3 text-xs italic text-ink-300">Why: {recommendedReason}</p>
+                <p className="mt-4 border-t border-white/10 pt-3 text-xs italic text-ink-400">
+                  Why: {recommendedReason}
+                </p>
               )}
             </div>
           );
         })}
       </div>
 
-      <div className="mt-8 flex items-center justify-between">
+      <div className="mt-10 flex items-center justify-between">
         <button
           onClick={onBack}
-          className="text-sm text-ink-300 transition hover:text-ink-100"
+          className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-400 transition hover:text-ink-100"
         >
           ← Back
         </button>
         <button
           onClick={onContinue}
-          className="rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-ink-950 transition hover:bg-accent-soft"
+          className="bg-accent px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-ink-950 transition hover:bg-accent-soft"
         >
           Continue →
         </button>
@@ -336,17 +383,35 @@ function StepThree({
 
   return (
     <div className="animate-fade-in">
-      <h1 className="text-3xl font-semibold tracking-tight text-ink-50 md:text-4xl">
+      <StepEyebrow n={3} total={3} label="First question" />
+      <h1 className="mt-3 text-balance text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-50">
         Write your first question.
       </h1>
-      <p className="mt-3 text-ink-300">
-        Start with something you're actually stuck on. The{" "}
+      <p className="mt-4 max-w-2xl text-ink-300">
+        Start with something you&apos;re actually stuck on. The{" "}
         <span className="font-semibold text-ink-50">{recommended.name}</span> looks like the right
         fit — <span className="text-ink-400">{recommendedReason.toLowerCase()}</span>.
       </p>
 
-      <div className="mt-8 rounded-2xl border border-accent/30 bg-gradient-to-b from-accent/5 to-transparent p-6">
-        <div className="text-xs font-medium uppercase tracking-widest text-accent">
+      <div className="relative mt-10 border border-accent/30 bg-ink-900/50 p-6">
+        <span
+          aria-hidden
+          className="absolute left-0 top-0 h-3 w-3 border-l border-t border-accent/60"
+        />
+        <span
+          aria-hidden
+          className="absolute right-0 top-0 h-3 w-3 border-r border-t border-accent/60"
+        />
+        <span
+          aria-hidden
+          className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-accent/60"
+        />
+        <span
+          aria-hidden
+          className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-accent/60"
+        />
+        <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
+          <span className="h-1.5 w-1.5 bg-accent" />
           {recommended.name}
         </div>
         <div className="mt-1 text-sm text-ink-300">{recommended.tagline}</div>
@@ -355,17 +420,19 @@ function StepThree({
           rows={4}
           value={starter}
           onChange={(e) => setStarter(e.target.value)}
-          className="mt-5 w-full rounded-lg border border-white/10 bg-ink-900 px-4 py-3 text-ink-50 outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20"
+          className="mt-6 w-full border border-white/10 bg-ink-950 px-4 py-3 text-ink-50 outline-none transition focus:border-accent/60 focus:ring-1 focus:ring-accent/30"
         />
 
-        <div className="mt-3">
-          <div className="text-xs uppercase tracking-widest text-ink-400">Or try one of these</div>
+        <div className="mt-4">
+          <div className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-500">
+            Or try one of these
+          </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {recommended.exampleStarters.map((s) => (
               <button
                 key={s}
                 onClick={() => setStarter(s)}
-                className="rounded-md border border-white/10 bg-white/[0.02] px-2.5 py-1.5 text-xs text-ink-200 transition hover:border-accent/40 hover:text-ink-50"
+                className="border border-white/10 bg-white/[0.02] px-3 py-1.5 text-xs text-ink-200 transition hover:border-accent/60 hover:text-ink-50"
               >
                 {s.length > 50 ? s.slice(0, 50) + "…" : s}
               </button>
@@ -374,24 +441,24 @@ function StepThree({
         </div>
       </div>
 
-      <div className="mt-8 flex items-center justify-between gap-3">
+      <div className="mt-10 flex items-center justify-between gap-3">
         <button
           onClick={onBack}
-          className="text-sm text-ink-300 transition hover:text-ink-100"
+          className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-400 transition hover:text-ink-100"
         >
           ← Back
         </button>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-4">
           <Link
             href="/dashboard"
-            className="text-sm text-ink-300 transition hover:text-ink-100"
+            className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-400 transition hover:text-ink-100"
           >
             Just go to the dashboard
           </Link>
           <button
             onClick={() => onFinish(recommended.slug, starter.trim() || undefined)}
             disabled={busy}
-            className="rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-ink-950 transition hover:bg-accent-soft disabled:opacity-50"
+            className="bg-accent px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-ink-950 transition hover:bg-accent-soft disabled:opacity-50"
           >
             {busy ? "Starting…" : "Start my first chat →"}
           </button>
@@ -455,12 +522,14 @@ function Field({
 }) {
   return (
     <label className="block">
-      <span className="block text-sm font-medium text-ink-100">{label}</span>
-      {hint && <span className="mb-1.5 block text-xs text-ink-400">{hint}</span>}
-      <div className="mt-1">{children}</div>
+      <span className="block text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-300">
+        {label}
+      </span>
+      {hint && <span className="mb-2 mt-1 block text-xs text-ink-500">{hint}</span>}
+      <div className="mt-1.5">{children}</div>
     </label>
   );
 }
 
 const inputCls =
-  "w-full rounded-md border border-white/10 bg-ink-900 px-3 py-2.5 text-ink-50 outline-none transition focus:border-accent/60 focus:ring-2 focus:ring-accent/20";
+  "w-full border border-white/10 bg-ink-900 px-3.5 py-2.5 text-ink-50 outline-none transition focus:border-accent/60 focus:ring-1 focus:ring-accent/30";
