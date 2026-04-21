@@ -8,6 +8,14 @@ import { useLocale } from "./LocaleProvider";
 
 type Message = { role: "user" | "assistant"; content: string };
 
+type Playbook = {
+  slug: string;
+  code: string;
+  title: string;
+  steps: string[];
+  initialStep: number;
+} | null;
+
 type Props = {
   agentSlug: string;
   agentName: string;
@@ -18,6 +26,7 @@ type Props = {
   initialInput?: string;
   isPro: boolean;
   usage: { used: number; limit: number };
+  playbook?: Playbook;
 };
 
 export function ChatWindow({
@@ -30,6 +39,7 @@ export function ChatWindow({
   initialInput = "",
   isPro,
   usage,
+  playbook: _playbook,
 }: Props) {
   const router = useRouter();
   const { tr } = useLocale();
