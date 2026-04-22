@@ -9,6 +9,7 @@ import { loadAgentSystemPrompt } from "@/lib/agents/load-prompt";
 import { canSendMessage, calcCostUsd } from "@/lib/rate-limit";
 import { buildUserContextBlock } from "@/lib/context";
 import { getActiveWorkspaceId } from "@/lib/workspace";
+import { selectModel, getMaxTokensForModel } from "@/lib/agents/model-router";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,7 +20,6 @@ const ChatSchema = z.object({
 });
 
 const MAX_HISTORY_MESSAGES = 30;
-const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-6";
 
 /**
  * Build the system prompt as a two-block array for Anthropic prompt caching.
@@ -71,7 +71,11 @@ export async function POST(
   const parsed = ChatSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
-  const { allowed, usage } = await canSendMessage(user.id, user.isPro, user.isBuilder, MODEL);
+  const userTier = user.isBuilder ? "builder" : user.isPro ? "pro" : "free";
+  const selectedModel = selectModel(agent.slug, parsed.data.message, userTier);
+  const maxTokens = getMaxTokensForModel(selectedModel);
+
+  const { allowed, usage } = await canSendMessage(user.id, user.isPro, user.isBuilder, selectedModel);
   if (!allowed) {
     const resetDate = usage.periodEnd.toLocaleDateString("en-GB", { weekday: "long", month: "short", day: "numeric" });
     return NextResponse.json(
@@ -150,8 +154,8 @@ export async function POST(
       try {
         const response = await anthropic.messages.stream(
           {
-            model: MODEL,
-            max_tokens: 2048,
+            model: selectedModel,
+            max_tokens: maxTokens,
             system: systemBlocks,
             messages: apiMessages,
           },
@@ -169,7 +173,7 @@ export async function POST(
         const finalMessage = await response.finalMessage();
         const inputTokens = finalMessage.usage?.input_tokens ?? 0;
         const outputTokens = finalMessage.usage?.output_tokens ?? 0;
-        const costUsd = calcCostUsd(MODEL, inputTokens, outputTokens);
+        const costUsd = calcCostUsd(selectedModel, inputTokens, outputTokens);
 
         await prisma.message.create({
           data: {

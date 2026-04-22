@@ -158,6 +158,8 @@ export function ChatWindow({
 
   const quotaExhausted = usage.used >= usage.limit;
   const proLimit = process.env.NEXT_PUBLIC_PRO_LIMIT ?? 100;
+  const showPreview = agentSlug === "marketing-content" && messages.some((m) => m.role === "assistant" && m.content.length > 0);
+  const lastAssistantMessage = messages.findLast?.((m: Message) => m.role === "assistant") ?? [...messages].reverse().find((m: Message) => m.role === "assistant");
 
   return (
     <div className="flex h-full flex-col">
@@ -174,39 +176,81 @@ export function ChatWindow({
         </div>
       </div>
 
-      <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 md:px-10">
-        <div className="mx-auto max-w-3xl">
-          {messages.length === 0 ? (
-            <EmptyState
-              agentName={agentName}
-              agentTagline={agentTagline}
-              starters={starters}
-              onPick={(s) => {
-                setInput(s);
-                textareaRef.current?.focus();
-              }}
-            />
-          ) : (
-            <div className="space-y-6">
-              {messages.map((m, i) => (
-                <MessageBubble
-                  key={i}
-                  role={m.role}
-                  content={m.content}
-                  streaming={isStreaming && i === messages.length - 1 && m.role === "assistant"}
-                  canSave={
-                    m.role === "assistant" &&
-                    !!conversationId &&
-                    !(isStreaming && i === messages.length - 1)
-                  }
-                  agentSlug={agentSlug}
-                  conversationId={conversationId}
-                />
-              ))}
+      {showPreview ? (
+        <div className="flex-1 grid grid-cols-2 gap-px overflow-hidden bg-white/5">
+          {/* Chat pane */}
+          <div ref={scrollRef} className="flex flex-col overflow-y-auto bg-ink-950 px-4 py-6 md:px-10">
+            <div className="mx-auto max-w-full w-full">
+              <div className="space-y-6">
+                {messages.map((m, i) => (
+                  <MessageBubble
+                    key={i}
+                    role={m.role}
+                    content={m.content}
+                    streaming={isStreaming && i === messages.length - 1 && m.role === "assistant"}
+                    canSave={
+                      m.role === "assistant" &&
+                      !!conversationId &&
+                      !(isStreaming && i === messages.length - 1)
+                    }
+                    agentSlug={agentSlug}
+                    conversationId={conversationId}
+                  />
+                ))}
+              </div>
             </div>
-          )}
+          </div>
+          {/* Preview pane */}
+          <div className="flex flex-col bg-ink-900 px-6 py-6 overflow-y-auto">
+            <div className="mb-4">
+              <div className="text-[0.65rem] font-medium uppercase tracking-[0.18em] text-ink-400">
+                Preview
+              </div>
+            </div>
+            <div className="flex-1">
+              {lastAssistantMessage?.content ? (
+                <ContentPreview content={lastAssistantMessage.content} />
+              ) : (
+                <div className="text-sm text-ink-400">Preview appears here...</div>
+              )}
+            </div>
+          </div>
         </div>
-      </div>
+      ) : (
+        <div ref={scrollRef} className="flex-1 overflow-y-auto px-4 py-6 md:px-10">
+          <div className="mx-auto max-w-3xl">
+            {messages.length === 0 ? (
+              <EmptyState
+                agentName={agentName}
+                agentTagline={agentTagline}
+                starters={starters}
+                onPick={(s) => {
+                  setInput(s);
+                  textareaRef.current?.focus();
+                }}
+              />
+            ) : (
+              <div className="space-y-6">
+                {messages.map((m, i) => (
+                  <MessageBubble
+                    key={i}
+                    role={m.role}
+                    content={m.content}
+                    streaming={isStreaming && i === messages.length - 1 && m.role === "assistant"}
+                    canSave={
+                      m.role === "assistant" &&
+                      !!conversationId &&
+                      !(isStreaming && i === messages.length - 1)
+                    }
+                    agentSlug={agentSlug}
+                    conversationId={conversationId}
+                  />
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Composer */}
       <div className="border-t border-white/5 px-4 py-4 md:px-10 md:py-5">
@@ -474,5 +518,29 @@ function Dot({ delay = "0s" }: { delay?: string }) {
       className="h-1.5 w-1.5 animate-pulse bg-accent"
       style={{ animationDelay: delay }}
     />
+  );
+}
+
+function ContentPreview({ content }: { content: string }) {
+  return (
+    <div className="prose prose-invert prose-sm max-w-none">
+      <div className="border border-white/10 bg-white/[0.02] p-4 rounded">
+        <div className="flex items-center gap-2 mb-3">
+          <div className="h-10 w-10 rounded-full bg-accent/20 border border-accent/30" />
+          <div className="flex-1">
+            <div className="text-xs font-semibold text-ink-50">Professional Post</div>
+            <div className="text-[0.65rem] text-ink-400">Just now</div>
+          </div>
+        </div>
+        <div className="text-sm leading-relaxed text-ink-100 mb-3 whitespace-pre-wrap break-words">
+          <ReactMarkdown>{content.split("\n").slice(0, 5).join("\n")}</ReactMarkdown>
+        </div>
+        <div className="flex gap-2 text-xs text-ink-400 border-t border-white/5 pt-2">
+          <span className="hover:text-accent cursor-pointer">👍 Like</span>
+          <span className="hover:text-accent cursor-pointer">💬 Comment</span>
+          <span className="hover:text-accent cursor-pointer">↗️ Share</span>
+        </div>
+      </div>
+    </div>
   );
 }

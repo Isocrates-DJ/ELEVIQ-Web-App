@@ -75,8 +75,8 @@
           "agent": "Content + Sales agents",
           "model": "Haiku 3.5 / Sonnet 4.6",
           "benefit": "–40% API-kosten gemiddeld",
-          "status": "pending",
-          "completedAt": null,
+          "status": "done",
+          "completedAt": "2026-04-22",
           "codeHint": "Maak src/lib/agents/model-router.ts aan met selectModel(agentSlug, message, userTier)"
         },
         {
@@ -85,8 +85,8 @@
           "agent": "Alle agents",
           "model": "Alle",
           "benefit": "–15% outputtokens",
-          "status": "pending",
-          "completedAt": null,
+          "status": "done",
+          "completedAt": "2026-04-22",
           "codeHint": "Voeg max_tokens config object toe aan api/chat/[slug]/route.ts per model"
         },
         {
@@ -95,8 +95,8 @@
           "agent": "Content Strategist",
           "model": "Sonnet 4.6",
           "benefit": "Hogere Pro conversie",
-          "status": "pending",
-          "completedAt": null,
+          "status": "done",
+          "completedAt": "2026-04-22",
           "codeHint": "Split ChatWindow in twee kolommen: chat links, gestylede preview rechts"
         },
         {
