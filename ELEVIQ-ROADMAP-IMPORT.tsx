@@ -118,8 +118,8 @@ const phases = [
         "agent": "Flow Runner",
         "model": "Haiku 3.5",
         "benefit": "Gebruikers kunnen eigen stappen automatiseren",
-        "status": "in-progress",
-        "completedAt": null,
+        "status": "done",
+        "completedAt": "2026-04-22",
         "codeHint": "Roadmap + RoadmapStep modellen in Prisma + /dashboard/roadmap pagina"
       }
     ]

@@ -17,7 +17,7 @@ export default function EleviqStrategyMaster() {
         <Stat value="€0" label="Free plan" />
         <Stat value="€24 / maand" label="Pro plan" tone="success" />
         <Stat value="€69 / maand" label="Builder plan" tone="success" />
-        <Stat value={`6/25`} label="Roadmap stappen gedaan" tone={pct >= 50 ? "warning" : "default"} />
+        <Stat value={`7/25`} label="Roadmap stappen gedaan" tone={pct >= 50 ? "warning" : "default"} />
       </Grid>
 
       <Divider />
