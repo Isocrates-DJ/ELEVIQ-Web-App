@@ -1,11 +1,12 @@
 import Anthropic from "@anthropic-ai/sdk";
+import type { MessageParam, TextBlockParam } from "@anthropic-ai/sdk/resources/messages";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { getAgentBySlug } from "@/lib/agents";
 import { loadAgentSystemPrompt } from "@/lib/agents/load-prompt";
-import { canSendMessage } from "@/lib/rate-limit";
+import { canSendMessage, calcCostUsd } from "@/lib/rate-limit";
 import { buildUserContextBlock } from "@/lib/context";
 
 export const runtime = "nodejs";
@@ -18,6 +19,42 @@ const ChatSchema = z.object({
 
 const MAX_HISTORY_MESSAGES = 30;
 const MODEL = process.env.ANTHROPIC_MODEL || "claude-sonnet-4-6";
+
+/**
+ * Build the system prompt as a two-block array for Anthropic prompt caching.
+ *
+ * Block 1 — base agent prompt (static per agent slug):
+ *   Marked cache_control so Anthropic caches it across all requests for this agent.
+ *   Cache TTL is 5 minutes (ephemeral). Saves ~85% on these tokens after the first call.
+ *
+ * Block 2 — user context (profile, decisions, documents):
+ *   Also cached per user+agent combination. Changes when profile or documents are updated,
+ *   but is stable within a conversation session.
+ */
+function buildCachedSystemBlocks(
+  basePrompt: string,
+  contextBlock: string | null,
+): Anthropic.Messages.TextBlockParam[] {
+  const blocks: TextBlockParam[] = [
+    {
+      type: "text",
+      text: basePrompt,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      cache_control: { type: "ephemeral" } as any,
+    },
+  ];
+
+  if (contextBlock) {
+    blocks.push({
+      type: "text",
+      text: contextBlock,
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      cache_control: { type: "ephemeral" } as any,
+    });
+  }
+
+  return blocks;
+}
 
 export async function POST(
   request: Request,
@@ -33,13 +70,14 @@ export async function POST(
   const parsed = ChatSchema.safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Invalid input" }, { status: 400 });
 
-  const { allowed, usage } = await canSendMessage(user.id, user.isPro);
+  const { allowed, usage } = await canSendMessage(user.id, user.isPro, user.isBuilder, MODEL);
   if (!allowed) {
+    const resetDate = usage.periodEnd.toLocaleDateString("en-GB", { weekday: "long", month: "short", day: "numeric" });
     return NextResponse.json(
       {
-        error: user.isPro
-          ? `You've reached your monthly limit of ${usage.limit} messages. Resets on ${usage.periodEnd.toDateString()}.`
-          : "Free accounts can't chat with agents. Upgrade to Pro to unlock.",
+        error: usage.tier === "free"
+          ? `Free plan weekly budget reached ($${usage.budgetUsd.toFixed(2)}). Upgrade to Pro for more.`
+          : `Weekly budget reached ($${usage.spentUsd.toFixed(3)} of $${usage.budgetUsd.toFixed(2)}). Resets ${resetDate}.`,
         usage,
       },
       { status: 429 },
@@ -85,13 +123,11 @@ export async function POST(
     buildUserContextBlock(user.id, agent.slug),
   ]);
 
-  const systemPrompt = contextBlock
-    ? `${basePrompt}\n\n---\n\n${contextBlock}`
-    : basePrompt;
+  const systemBlocks = buildCachedSystemBlocks(basePrompt, contextBlock);
 
   const anthropic = new Anthropic({ apiKey });
 
-  const apiMessages = history.map((m) => ({
+  const apiMessages: MessageParam[] = history.map((m) => ({
     role: m.role as "user" | "assistant",
     content: m.content,
   }));
@@ -108,12 +144,15 @@ export async function POST(
       send({ type: "start", conversationId: convId });
 
       try {
-        const response = await anthropic.messages.stream({
-          model: MODEL,
-          max_tokens: 2048,
-          system: systemPrompt,
-          messages: apiMessages,
-        });
+        const response = await anthropic.messages.stream(
+          {
+            model: MODEL,
+            max_tokens: 2048,
+            system: systemBlocks,
+            messages: apiMessages,
+          },
+          { headers: { "anthropic-beta": "prompt-caching-2024-07-31" } },
+        );
 
         for await (const event of response) {
           if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
@@ -122,16 +161,25 @@ export async function POST(
           }
         }
 
+        // Capture final usage from the stream (real token counts from Anthropic)
+        const finalMessage = await response.finalMessage();
+        const inputTokens = finalMessage.usage?.input_tokens ?? 0;
+        const outputTokens = finalMessage.usage?.output_tokens ?? 0;
+        const costUsd = calcCostUsd(MODEL, inputTokens, outputTokens);
+
         await prisma.message.create({
           data: {
             conversationId: convId,
             userId: user.id,
             role: "assistant",
             content: fullReply,
+            inputTokens,
+            outputTokens,
+            costUsd,
           },
         });
 
-        send({ type: "done" });
+        send({ type: "done", costUsd });
       } catch (err) {
         const message = err instanceof Error ? err.message : "Unknown error";
         send({ type: "error", message });

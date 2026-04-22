@@ -1,37 +1,53 @@
 import Link from "next/link";
 import { NavBar } from "@/components/NavBar";
 import { LogoMark } from "@/components/Logo";
+import { getLocale } from "@/lib/locale";
+import { t } from "@/lib/i18n";
 
-const PLANS = [
-  {
-    name: "Free",
-    code: "F-00",
-    price: "€0",
-    cadence: "forever",
-    blurb: "Try the platform. See the quality.",
-    features: ["5 messages per month", "Access to all 3 agents", "Unlimited conversation history"],
-    cta: { label: "Start free", href: "/signup" },
-    featured: false,
-  },
-  {
-    name: "Pro",
-    code: "P-01",
-    price: "€29",
-    cadence: "per month",
-    blurb: "For operators who actually ship.",
-    features: [
-      "100 messages per month",
-      "Access to all 3 agents",
-      "Priority model (Claude Sonnet 4.6)",
-      "Full conversation history",
-      "New agents added at no extra cost",
-    ],
-    cta: { label: "Upgrade to Pro", href: "/signup" },
-    featured: true,
-  },
-];
+export default async function PricingPage() {
+  const locale = await getLocale();
+  const tr = t(locale);
+  const p = tr.pricing;
 
-export default function PricingPage() {
+  const PLANS = [
+    {
+      key: "free" as const,
+      code: "F-00",
+      price: "€0",
+      cadence: p.forever,
+      name: p.free.name,
+      blurb: p.free.blurb,
+      features: p.free.features,
+      cta: { label: p.free.cta, href: "/signup" },
+      featured: false,
+      theme: "default" as const,
+    },
+    {
+      key: "pro" as const,
+      code: "P-01",
+      price: "€24",
+      cadence: p.perMonth,
+      name: p.pro.name,
+      blurb: p.pro.blurb,
+      features: p.pro.features,
+      cta: { label: p.pro.cta, href: "/signup" },
+      featured: true,
+      theme: "pro" as const,
+    },
+    {
+      key: "builder" as const,
+      code: "B-02",
+      price: "€69",
+      cadence: p.perMonth,
+      name: p.builder.name,
+      blurb: p.builder.blurb,
+      features: p.builder.features,
+      cta: { label: p.builder.cta, href: "/signup" },
+      featured: false,
+      theme: "builder" as const,
+    },
+  ];
+
   return (
     <>
       <NavBar />
@@ -48,33 +64,40 @@ export default function PricingPage() {
             <div className="max-w-3xl">
               <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
                 <span className="h-1.5 w-1.5 bg-accent" />
-                Pricing · 2 plans
+                {p.kicker}
               </div>
               <h1 className="mt-3 text-balance text-[clamp(2.25rem,5vw,3.75rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-50">
-                Less than one hour of consulting.
+                {p.headline}
               </h1>
-              <p className="mt-5 max-w-xl text-ink-200">
-                A premium strategy call costs €150+. Eleviq Pro gives you 100 conversations a
-                month, across three specialists, for €29.
-              </p>
+              <p className="mt-5 max-w-xl text-ink-200">{p.intro}</p>
             </div>
 
-            <div className="mt-14 grid gap-px bg-white/5 md:grid-cols-2">
+            <div className="mt-14 grid gap-px bg-white/5 md:grid-cols-3">
               {PLANS.map((plan) => (
                 <div
-                  key={plan.name}
+                  key={plan.key}
                   className={`relative bg-ink-950 p-8 md:p-10 ${plan.featured ? "bg-ink-900/70" : ""}`}
                 >
-                  {plan.featured && <CornerMarker />}
+                  {(plan.featured || plan.theme === "builder") && (
+                    <CornerMarker tone={plan.theme === "builder" ? "builder" : "pro"} />
+                  )}
 
                   <div className="flex items-center justify-between text-[0.7rem] font-medium uppercase tracking-[0.22em]">
-                    <span className={plan.featured ? "text-accent" : "text-ink-400"}>
+                    <span
+                      className={
+                        plan.theme === "pro"
+                          ? "text-accent"
+                          : plan.theme === "builder"
+                          ? "text-amber-400"
+                          : "text-ink-400"
+                      }
+                    >
                       {plan.code} — {plan.name}
                     </span>
                     {plan.featured && (
                       <span className="flex items-center gap-1.5 text-accent">
                         <span className="h-1.5 w-1.5 bg-accent" />
-                        Recommended
+                        {p.recommended}
                       </span>
                     )}
                   </div>
@@ -94,7 +117,9 @@ export default function PricingPage() {
                       <li key={f} className="flex items-start gap-3 text-ink-200">
                         <span
                           aria-hidden
-                          className="mt-[0.45rem] h-1.5 w-1.5 flex-shrink-0 bg-accent"
+                          className={`mt-[0.45rem] h-1.5 w-1.5 flex-shrink-0 ${
+                            plan.theme === "builder" ? "bg-amber-400" : "bg-accent"
+                          }`}
                         />
                         <span>{f}</span>
                       </li>
@@ -104,8 +129,10 @@ export default function PricingPage() {
                   <Link
                     href={plan.cta.href}
                     className={`mt-10 block py-3 text-center text-sm font-semibold uppercase tracking-[0.1em] transition ${
-                      plan.featured
+                      plan.theme === "pro"
                         ? "bg-accent text-ink-950 hover:bg-accent-soft"
+                        : plan.theme === "builder"
+                        ? "border border-amber-400/40 text-amber-300 hover:border-amber-300 hover:text-amber-200"
                         : "border border-white/15 text-ink-100 hover:border-accent/60 hover:text-accent"
                     }`}
                   >
@@ -118,7 +145,7 @@ export default function PricingPage() {
             <div className="mt-12 flex items-center gap-4 text-xs text-ink-400">
               <span aria-hidden className="h-px flex-1 bg-white/10" />
               <span className="uppercase tracking-[0.18em]">
-                Questions?{" "}
+                {p.questions}{" "}
                 <a href="mailto:hello@eleviq.com" className="text-accent hover:underline">
                   hello@eleviq.com
                 </a>
@@ -132,13 +159,14 @@ export default function PricingPage() {
   );
 }
 
-function CornerMarker() {
+function CornerMarker({ tone = "pro" }: { tone?: "pro" | "builder" }) {
+  const color = tone === "builder" ? "border-amber-400/60" : "border-accent/60";
   return (
     <>
-      <span aria-hidden className="absolute left-0 top-0 h-3 w-3 border-l border-t border-accent/60" />
-      <span aria-hidden className="absolute right-0 top-0 h-3 w-3 border-r border-t border-accent/60" />
-      <span aria-hidden className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-accent/60" />
-      <span aria-hidden className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-accent/60" />
+      <span aria-hidden className={`absolute left-0 top-0 h-3 w-3 border-l border-t ${color}`} />
+      <span aria-hidden className={`absolute right-0 top-0 h-3 w-3 border-r border-t ${color}`} />
+      <span aria-hidden className={`absolute bottom-0 left-0 h-3 w-3 border-b border-l ${color}`} />
+      <span aria-hidden className={`absolute bottom-0 right-0 h-3 w-3 border-b border-r ${color}`} />
     </>
   );
 }

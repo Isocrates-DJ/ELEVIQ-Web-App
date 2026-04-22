@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useLocale } from "@/components/LocaleProvider";
 
 type Profile = {
   businessName: string;
@@ -16,26 +17,11 @@ type Profile = {
   additionalContext: string;
 };
 
-const STAGES = [
-  "Pre-revenue / just launching",
-  "First clients (under €2k/mo)",
-  "Growing (€2–10k/mo)",
-  "Stable base (€10–25k/mo)",
-  "Scaling (€25k+/mo)",
-];
-
-const REVENUE_BANDS = [
-  "Under €2k",
-  "€2k–5k",
-  "€5k–10k",
-  "€10k–25k",
-  "€25k–50k",
-  "€50k+",
-  "Prefer not to say",
-];
-
 export function ProfileForm({ initial }: { initial: Profile }) {
   const router = useRouter();
+  const { tr } = useLocale();
+  const p = tr.profile;
+
   const [data, setData] = useState<Profile>(initial);
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
@@ -56,8 +42,8 @@ export function ProfileForm({ initial }: { initial: Profile }) {
     });
     setSaving(false);
     if (!res.ok) {
-      const d = await res.json().catch(() => ({ error: "Something went wrong." }));
-      setError(d.error ?? "Something went wrong.");
+      const d = await res.json().catch(() => ({ error: p.errorGeneric }));
+      setError(d.error ?? p.errorGeneric);
       return;
     }
     setSavedAt(new Date());
@@ -66,7 +52,7 @@ export function ProfileForm({ initial }: { initial: Profile }) {
 
   return (
     <form onSubmit={onSubmit} className="mt-10 space-y-6">
-      <Field label="Business name" hint="What's it called?">
+      <Field label={p.f_businessName_label} hint={p.f_businessName_hint}>
         <input
           value={data.businessName}
           onChange={(e) => update("businessName", e.target.value)}
@@ -75,44 +61,44 @@ export function ProfileForm({ initial }: { initial: Profile }) {
         />
       </Field>
 
-      <Field label="One-liner" hint="What do you do, in one sentence?">
+      <Field label={p.f_oneLiner_label} hint={p.f_oneLiner_hint}>
         <input
           value={data.oneLiner}
           onChange={(e) => update("oneLiner", e.target.value)}
           className={inputCls}
-          placeholder="We help dental clinics fill their calendar with local SEO + AI follow-ups."
+          placeholder={p.f_oneLiner_placeholder}
         />
       </Field>
 
-      <Field label="What you sell" hint="Services, products, retainers, projects. Be specific on pricing if you can.">
+      <Field label={p.f_whatYouSell_label} hint={p.f_whatYouSell_hint}>
         <textarea
           rows={3}
           value={data.whatYouSell}
           onChange={(e) => update("whatYouSell", e.target.value)}
           className={inputCls}
-          placeholder="3-month SEO retainer at €1,500/mo · one-off site rebuilds €3–5k · AI receptionist setup €2k + €99/mo"
+          placeholder={p.f_whatYouSell_placeholder}
         />
       </Field>
 
-      <Field label="Ideal client" hint="Who actually buys? Industry, size, role, pain.">
+      <Field label={p.f_idealClient_label} hint={p.f_idealClient_hint}>
         <textarea
           rows={3}
           value={data.idealClient}
           onChange={(e) => update("idealClient", e.target.value)}
           className={inputCls}
-          placeholder="Owner-operated dental clinics in NL, 2–5 chairs, tired of paying Google Ads without tracking ROI."
+          placeholder={p.f_idealClient_placeholder}
         />
       </Field>
 
       <div className="grid gap-6 md:grid-cols-2">
-        <Field label="Current stage" hint="Roughly where you are.">
+        <Field label={p.f_stage_label} hint={p.f_stage_hint}>
           <select
             value={data.stage}
             onChange={(e) => update("stage", e.target.value)}
             className={inputCls}
           >
-            <option value="">Select…</option>
-            {STAGES.map((s) => (
+            <option value="">{p.select}</option>
+            {p.stages.map((s) => (
               <option key={s} value={s}>
                 {s}
               </option>
@@ -120,14 +106,14 @@ export function ProfileForm({ initial }: { initial: Profile }) {
           </select>
         </Field>
 
-        <Field label="Monthly revenue band" hint="Rough. Only you see this.">
+        <Field label={p.f_revenue_label} hint={p.f_revenue_hint}>
           <select
             value={data.monthlyRevenue}
             onChange={(e) => update("monthlyRevenue", e.target.value)}
             className={inputCls}
           >
-            <option value="">Select…</option>
-            {REVENUE_BANDS.map((b) => (
+            <option value="">{p.select}</option>
+            {p.revenueBands.map((b) => (
               <option key={b} value={b}>
                 {b}
               </option>
@@ -136,43 +122,43 @@ export function ProfileForm({ initial }: { initial: Profile }) {
         </Field>
       </div>
 
-      <Field label="Positioning" hint="What makes you different? Why you vs. alternatives?">
+      <Field label={p.f_positioning_label} hint={p.f_positioning_hint}>
         <textarea
           rows={3}
           value={data.positioning}
           onChange={(e) => update("positioning", e.target.value)}
           className={inputCls}
-          placeholder="Boutique, not a big agency. One operator, AI-native, reports in Dutch, fixed-price not hourly."
+          placeholder={p.f_positioning_placeholder}
         />
       </Field>
 
-      <Field label="Top challenges right now" hint="What's actually broken or stuck?">
+      <Field label={p.f_challenges_label} hint={p.f_challenges_hint}>
         <textarea
           rows={3}
           value={data.topChallenges}
           onChange={(e) => update("topChallenges", e.target.value)}
           className={inputCls}
-          placeholder="Discovery calls don't convert to proposals. Retainer churn after 3 months. Too much time on content, not enough inbound."
+          placeholder={p.f_challenges_placeholder}
         />
       </Field>
 
-      <Field label="Goals for the next 90 days" hint="What does success look like by summer?">
+      <Field label={p.f_goals_label} hint={p.f_goals_hint}>
         <textarea
           rows={3}
           value={data.goals90Days}
           onChange={(e) => update("goals90Days", e.target.value)}
           className={inputCls}
-          placeholder="Close 3 new retainers · ship the new pricing page · get to €8k MRR"
+          placeholder={p.f_goals_placeholder}
         />
       </Field>
 
-      <Field label="Anything else the agents should know?" hint="Context that doesn't fit above.">
+      <Field label={p.f_additional_label} hint={p.f_additional_hint}>
         <textarea
           rows={3}
           value={data.additionalContext}
           onChange={(e) => update("additionalContext", e.target.value)}
           className={inputCls}
-          placeholder="Solo operator, 25 hrs/week available. Don't recommend hiring yet."
+          placeholder={p.f_additional_placeholder}
         />
       </Field>
 
@@ -182,7 +168,7 @@ export function ProfileForm({ initial }: { initial: Profile }) {
           {!error && savedAt && (
             <span className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-accent">
               <span className="h-1.5 w-1.5 bg-accent" />
-              Saved at {savedAt.toLocaleTimeString()}
+              {p.savedAt(savedAt.toLocaleTimeString())}
             </span>
           )}
         </div>
@@ -191,7 +177,7 @@ export function ProfileForm({ initial }: { initial: Profile }) {
           disabled={saving}
           className="bg-accent px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-ink-950 transition hover:bg-accent-soft disabled:opacity-60"
         >
-          {saving ? "Saving…" : "Save profile →"}
+          {saving ? p.saving : p.save}
         </button>
       </div>
     </form>

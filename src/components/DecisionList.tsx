@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import ReactMarkdown from "react-markdown";
+import { useLocale } from "@/components/LocaleProvider";
 
 type Decision = {
   id: string;
@@ -19,6 +20,9 @@ type Decision = {
 
 export function DecisionList({ decisions }: { decisions: Decision[] }) {
   const router = useRouter();
+  const { tr } = useLocale();
+  const d = tr.decisions;
+
   const [busyId, setBusyId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState<string | null>(null);
 
@@ -34,36 +38,42 @@ export function DecisionList({ decisions }: { decisions: Decision[] }) {
   }
 
   async function remove(id: string) {
-    if (!confirm("Delete this decision? Agents won't reference it anymore.")) return;
+    if (!confirm(d.deleteConfirm)) return;
     setBusyId(id);
     await fetch(`/api/decisions/${id}`, { method: "DELETE" });
     setBusyId(null);
     router.refresh();
   }
 
+  function statusLabel(status: string) {
+    if (status === "shipped") return d.statusShipped;
+    if (status === "abandoned") return d.statusAbandoned;
+    return d.statusActive;
+  }
+
   return (
     <div className="mt-10 grid gap-px bg-white/5">
-      {decisions.map((d, i) => {
-        const isOpen = expanded === d.id;
+      {decisions.map((dec, i) => {
+        const isOpen = expanded === dec.id;
         const statusColor =
-          d.status === "shipped"
+          dec.status === "shipped"
             ? "text-accent"
-            : d.status === "abandoned"
+            : dec.status === "abandoned"
               ? "text-ink-500"
               : "text-amber-300";
         const statusDot =
-          d.status === "shipped"
+          dec.status === "shipped"
             ? "bg-accent"
-            : d.status === "abandoned"
+            : dec.status === "abandoned"
               ? "bg-ink-500"
               : "bg-amber-300";
         const num = String(i + 1).padStart(3, "0");
 
         return (
           <div
-            key={d.id}
+            key={dec.id}
             className={`relative bg-ink-950 p-6 transition ${
-              d.status === "abandoned" ? "opacity-50" : "hover:bg-ink-900/60"
+              dec.status === "abandoned" ? "opacity-50" : "hover:bg-ink-900/60"
             }`}
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
@@ -71,80 +81,80 @@ export function DecisionList({ decisions }: { decisions: Decision[] }) {
                 <div className="flex flex-wrap items-center gap-3 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-500">
                   <span className="tabular-nums text-ink-400">D-{num}</span>
                   <span aria-hidden>·</span>
-                  <span>{d.agentName}</span>
+                  <span>{dec.agentName}</span>
                   <span aria-hidden>·</span>
                   <span className="tabular-nums">
-                    {new Date(d.createdAt).toLocaleDateString()}
+                    {new Date(dec.createdAt).toLocaleDateString()}
                   </span>
                   <span className={`flex items-center gap-1.5 ${statusColor}`}>
                     <span aria-hidden className={`h-1.5 w-1.5 ${statusDot}`} />
-                    {d.status}
+                    {statusLabel(dec.status)}
                   </span>
                 </div>
                 <h3 className="mt-2 text-base font-semibold tracking-tight text-ink-50">
-                  {d.title}
+                  {dec.title}
                 </h3>
               </div>
               <div className="flex flex-wrap items-center gap-1.5 text-[0.7rem] font-medium uppercase tracking-[0.12em]">
-                {d.status !== "shipped" && (
+                {dec.status !== "shipped" && (
                   <button
-                    disabled={busyId === d.id}
-                    onClick={() => setStatus(d.id, "shipped")}
+                    disabled={busyId === dec.id}
+                    onClick={() => setStatus(dec.id, "shipped")}
                     className="border border-accent/40 bg-accent/10 px-3 py-1.5 text-accent transition hover:bg-accent/20 disabled:opacity-50"
                   >
-                    Mark shipped
+                    {d.markShipped}
                   </button>
                 )}
-                {d.status !== "active" && (
+                {dec.status !== "active" && (
                   <button
-                    disabled={busyId === d.id}
-                    onClick={() => setStatus(d.id, "active")}
+                    disabled={busyId === dec.id}
+                    onClick={() => setStatus(dec.id, "active")}
                     className="border border-white/15 px-3 py-1.5 text-ink-200 transition hover:border-white/30 disabled:opacity-50"
                   >
-                    Reactivate
+                    {d.reactivate}
                   </button>
                 )}
-                {d.status !== "abandoned" && (
+                {dec.status !== "abandoned" && (
                   <button
-                    disabled={busyId === d.id}
-                    onClick={() => setStatus(d.id, "abandoned")}
+                    disabled={busyId === dec.id}
+                    onClick={() => setStatus(dec.id, "abandoned")}
                     className="border border-white/15 px-3 py-1.5 text-ink-300 transition hover:border-white/30 disabled:opacity-50"
                   >
-                    Drop
+                    {d.drop}
                   </button>
                 )}
                 <button
-                  disabled={busyId === d.id}
-                  onClick={() => remove(d.id)}
+                  disabled={busyId === dec.id}
+                  onClick={() => remove(dec.id)}
                   className="border border-red-500/30 bg-red-500/5 px-3 py-1.5 text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"
-                  aria-label="Delete"
+                  aria-label={d.delete}
                 >
-                  Delete
+                  {d.delete}
                 </button>
               </div>
             </div>
 
             {isOpen ? (
               <div className="prose-chat mt-4 text-sm text-ink-100">
-                <ReactMarkdown>{d.summary}</ReactMarkdown>
+                <ReactMarkdown>{dec.summary}</ReactMarkdown>
               </div>
             ) : (
-              <p className="mt-3 line-clamp-3 text-sm text-ink-200">{d.summary}</p>
+              <p className="mt-3 line-clamp-3 text-sm text-ink-200">{dec.summary}</p>
             )}
 
             <div className="mt-4 flex items-center justify-between gap-3 text-[0.7rem] font-medium uppercase tracking-[0.14em] text-ink-500">
               <button
-                onClick={() => setExpanded(isOpen ? null : d.id)}
+                onClick={() => setExpanded(isOpen ? null : dec.id)}
                 className="transition hover:text-ink-100"
               >
-                {isOpen ? "Show less" : "Show more"}
+                {isOpen ? d.showLess : d.showMore}
               </button>
-              {d.conversationId && (
+              {dec.conversationId && (
                 <Link
-                  href={`/dashboard/agents/${d.agentSlug}?c=${d.conversationId}`}
+                  href={`/dashboard/agents/${dec.agentSlug}?c=${dec.conversationId}`}
                   className="text-accent transition hover:text-accent-soft"
                 >
-                  Open conversation →
+                  {d.openConversation}
                 </Link>
               )}
             </div>

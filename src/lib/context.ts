@@ -46,13 +46,22 @@ export function formatProfileForPrompt(profile: ProfileFields | null): string | 
   return ["## User's business context (always apply)\n", ...lines].join("\n");
 }
 
+const DOC_EXCERPT_CHARS = 600;
+const MAX_DOCS_IN_CONTEXT = 5;
+
 export async function buildUserContextBlock(userId: string, currentAgentSlug: string): Promise<string> {
-  const [profile, decisions] = await Promise.all([
+  const [profile, decisions, documents] = await Promise.all([
     prisma.businessProfile.findUnique({ where: { userId } }),
     prisma.decision.findMany({
       where: { userId, status: "active" },
       orderBy: { createdAt: "desc" },
       take: 5,
+    }),
+    prisma.businessDocument.findMany({
+      where: { userId },
+      orderBy: { createdAt: "desc" },
+      take: MAX_DOCS_IN_CONTEXT,
+      select: { filename: true, fileType: true, extractedText: true, createdAt: true },
     }),
   ]);
 
@@ -83,6 +92,26 @@ export async function buildUserContextBlock(userId: string, currentAgentSlug: st
         "These are recommendations the user has explicitly saved across all Eleviq agents. Reference them when relevant, build on them, and avoid contradicting them without calling out the change.",
         "",
         ...decisionLines,
+      ].join("\n"),
+    );
+  }
+
+  if (documents.length > 0) {
+    const docLines = documents.map((doc) => {
+      const when = doc.createdAt.toISOString().slice(0, 10);
+      const excerpt = doc.extractedText.length > DOC_EXCERPT_CHARS
+        ? doc.extractedText.slice(0, DOC_EXCERPT_CHARS) + "…"
+        : doc.extractedText;
+      return `### ${doc.filename} (${doc.fileType.toUpperCase()}, uploaded ${when})\n\n${excerpt}`;
+    });
+
+    sections.push(
+      [
+        "## User's uploaded business documents",
+        "",
+        "These are documents the user has uploaded to their profile (business plans, strategies, briefs, etc.). Use them as background context. Reference them by filename when relevant.",
+        "",
+        ...docLines,
       ].join("\n"),
     );
   }

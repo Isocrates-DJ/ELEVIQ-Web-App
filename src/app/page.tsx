@@ -2,8 +2,14 @@ import Link from "next/link";
 import { NavBar } from "@/components/NavBar";
 import { LogoMark } from "@/components/Logo";
 import { AGENTS } from "@/lib/agents";
+import { getLocale } from "@/lib/locale";
+import { t } from "@/lib/i18n";
 
-export default function HomePage() {
+export default async function HomePage() {
+  const locale = await getLocale();
+  const tr = t(locale);
+  const h = tr.home;
+
   return (
     <>
       <NavBar />
@@ -11,14 +17,12 @@ export default function HomePage() {
       <main className="relative">
         {/* Hero */}
         <section className="relative overflow-hidden border-b border-white/5 px-6 pt-20 pb-24 md:pt-28 md:pb-32">
-          {/* Decorative logomark bleed */}
           <div
             aria-hidden
             className="pointer-events-none absolute -right-24 -top-16 hidden text-accent/[0.06] md:block"
           >
             <LogoMark className="h-[560px] w-[672px]" />
           </div>
-          {/* Subtle bottom gridline */}
           <div
             aria-hidden
             className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-white/10 to-transparent"
@@ -29,18 +33,16 @@ export default function HomePage() {
               <SpecRow left="v1 · EINDHOVEN NL" right="STATUS — LIVE" accent />
 
               <h1 className="mt-8 text-balance text-[clamp(2.5rem,6.5vw,4.75rem)] font-semibold leading-[0.95] tracking-[-0.035em] text-ink-50">
-                Your own strategic
+                {h.heroLine1}
                 <br />
-                team,{" "}
-                <span className="text-accent">available</span>
+                {h.heroLine2}{" "}
+                <span className="text-accent">{h.heroHighlight1}</span>
                 <br />
-                <span className="text-accent">24/7.</span>
+                <span className="text-accent">{h.heroHighlight2}</span>
               </h1>
 
               <p className="mt-8 max-w-[52ch] text-[1.0625rem] leading-relaxed text-ink-200">
-                Smart Systems. Real Impact. Eleviq gives you specialist AI agents — built and
-                trained by us — that help you make sharper business decisions, package stronger
-                offers, and build authority that actually converts.
+                {h.heroBody}
               </p>
 
               <div className="mt-10 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
@@ -48,7 +50,7 @@ export default function HomePage() {
                   href="/signup"
                   className="group inline-flex items-center justify-center gap-2 bg-accent px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-ink-950 transition hover:bg-accent-soft"
                 >
-                  Start your free account
+                  {h.startFree}
                   <span aria-hidden className="transition group-hover:translate-x-0.5">
                     →
                   </span>
@@ -57,31 +59,28 @@ export default function HomePage() {
                   href="/pricing"
                   className="inline-flex items-center justify-center gap-2 border border-white/15 px-6 py-3.5 text-sm font-medium uppercase tracking-[0.08em] text-ink-100 transition hover:border-accent/60 hover:text-accent"
                 >
-                  See pricing
+                  {h.seePricing}
                 </Link>
               </div>
-              <p className="mt-4 text-xs text-ink-400">
-                No credit card for free tier. Pro at €29/mo.
-              </p>
+              <p className="mt-4 text-xs text-ink-400">{h.noCreditCard}</p>
             </div>
 
-            {/* Right column — compact stat card, echoes logo shape */}
+            {/* Right column — compact stat card */}
             <div className="relative hidden md:block">
               <div className="relative ml-auto max-w-sm border border-white/10 bg-ink-900/60 p-7 backdrop-blur-sm">
                 <CornerMarker />
                 <div className="flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-400">
                   <span className="h-1.5 w-1.5 bg-accent" />
-                  The Eleviq system
+                  {h.systemCard}
                 </div>
                 <ul className="mt-6 space-y-4 text-sm text-ink-200">
-                  <FeatureLine label="Agents" value="3 specialists" />
-                  <FeatureLine label="Memory" value="Compounding" />
-                  <FeatureLine label="Context" value="Cross-agent" />
-                  <FeatureLine label="Setup" value="30 seconds" />
+                  <FeatureLine label={h.systemLabels.agents} value={h.systemValues.agents} />
+                  <FeatureLine label={h.systemLabels.memory} value={h.systemValues.memory} />
+                  <FeatureLine label={h.systemLabels.context} value={h.systemValues.context} />
+                  <FeatureLine label={h.systemLabels.setup} value={h.systemValues.setup} />
                 </ul>
                 <div className="mt-7 border-t border-white/5 pt-5 text-xs leading-relaxed text-ink-400">
-                  Designed in Eindhoven for founders of premium SMEs who
-                  don&apos;t have time to wing it.
+                  {h.systemDesc}
                 </div>
               </div>
             </div>
@@ -91,15 +90,22 @@ export default function HomePage() {
         {/* Agents grid */}
         <section className="border-b border-white/5 px-6 py-24">
           <div className="mx-auto max-w-6xl">
-            <SectionHeader eyebrow="01 — The Agents" title="Three specialists.">
-              Each agent is trained on a specific discipline. No generic chatbot answers — every
-              response is rooted in how premium businesses actually grow.
+            <SectionHeader eyebrow={h.s01eyebrow} title={h.s01title}>
+              {h.s01body}
             </SectionHeader>
 
             <div className="mt-14 grid gap-px bg-white/5 md:grid-cols-3">
-              {AGENTS.map((agent, idx) => (
-                <AgentCard key={agent.slug} agent={agent} index={idx + 1} />
-              ))}
+              {AGENTS.map((agent, idx) => {
+                const ad = tr.agentsData[agent.slug as keyof typeof tr.agentsData] ?? agent;
+                return (
+                  <AgentCard
+                    key={agent.slug}
+                    agent={{ ...agent, ...ad }}
+                    index={idx + 1}
+                    openLabel={h.openAgent}
+                  />
+                );
+              })}
             </div>
           </div>
         </section>
@@ -109,38 +115,24 @@ export default function HomePage() {
           <div className="mx-auto max-w-6xl">
             <div className="grid gap-14 md:grid-cols-[0.9fr_1.1fr] md:gap-20">
               <div>
-                <SectionEyebrow>02 — What&apos;s different</SectionEyebrow>
+                <SectionEyebrow>{h.s02eyebrow}</SectionEyebrow>
                 <h2 className="mt-3 text-balance text-[clamp(2rem,4vw,3.25rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-50">
-                  The AI that doesn&apos;t forget.
+                  {h.s02title}
                 </h2>
                 <p className="mt-6 max-w-[48ch] text-base leading-relaxed text-ink-200">
-                  Most AI tools treat every chat as a blank page. Eleviq is built the opposite way.
-                  Your business profile lives inside the platform — every agent reads it before you
-                  type a word. Save any recommendation as a{" "}
-                  <span className="font-medium text-ink-50">Decision</span> and all future
-                  conversations reference it.
+                  {h.s02body1}{" "}
+                  <span className="font-medium text-ink-50">{h.s02decision}</span>{" "}
+                  {h.s02body1end}
                 </p>
                 <p className="mt-4 max-w-[48ch] text-base leading-relaxed text-ink-300">
-                  Month one: sharper than ChatGPT. Month six: not even close.
+                  {h.s02body2}
                 </p>
               </div>
 
               <div className="grid gap-px bg-white/5">
-                <Pillar
-                  index="A"
-                  title="Business Profile"
-                  desc="Fill in once. Every agent knows your company, stage, ICP, pricing, and positioning from message one."
-                />
-                <Pillar
-                  index="B"
-                  title="Decisions Log"
-                  desc="Save recommendations that matter. Track which you shipped. Agents build on your past calls."
-                />
-                <Pillar
-                  index="C"
-                  title="Cross-agent context"
-                  desc="The Marketing agent knows the offer your Offer Architect just built. No silos."
-                />
+                {h.pillars.map((p) => (
+                  <Pillar key={p.index} index={p.index} title={p.title} desc={p.desc} />
+                ))}
               </div>
             </div>
           </div>
@@ -149,29 +141,10 @@ export default function HomePage() {
         {/* How it works */}
         <section className="border-b border-white/5 px-6 py-24">
           <div className="mx-auto max-w-6xl">
-            <SectionHeader
-              eyebrow="03 — How it works"
-              title="Built for founders who don't have time to learn prompt engineering."
-            />
+            <SectionHeader eyebrow={h.s03eyebrow} title={h.s03title} />
 
             <div className="mt-14 grid gap-px bg-white/5 md:grid-cols-3">
-              {[
-                {
-                  n: "01",
-                  t: "Sign up in 30 seconds",
-                  d: "Email and password. No credit card to start. You're in.",
-                },
-                {
-                  n: "02",
-                  t: "Pick an agent",
-                  d: "Each one is tuned for a specific job — strategy, offers, marketing. Just start typing.",
-                },
-                {
-                  n: "03",
-                  t: "Get answers that actually help",
-                  d: "Not generic AI slop. Opinionated, specific, and rooted in how premium businesses grow.",
-                },
-              ].map((s) => (
+              {h.steps.map((s) => (
                 <div
                   key={s.n}
                   className="group relative bg-ink-950 p-8 transition hover:bg-ink-900/80"
@@ -208,19 +181,18 @@ export default function HomePage() {
 
           <div className="relative mx-auto max-w-3xl border border-white/10 bg-ink-900/40 p-10 md:p-14">
             <CornerMarker />
-            <SectionEyebrow>04 — The move</SectionEyebrow>
+            <SectionEyebrow>{h.s04eyebrow}</SectionEyebrow>
             <h2 className="mt-3 text-balance text-[clamp(1.875rem,3.6vw,2.75rem)] font-semibold leading-[1.05] tracking-[-0.03em] text-ink-50">
-              Stop guessing. Start shipping.
+              {h.s04title}
             </h2>
             <p className="mt-5 max-w-[54ch] text-base leading-relaxed text-ink-200">
-              Every week you spend winging strategy or content is a week your competitors are
-              compounding. Get your own specialist team for less than one hour of consulting.
+              {h.s04body}
             </p>
             <Link
               href="/signup"
               className="mt-9 inline-flex items-center gap-2 bg-accent px-6 py-3.5 text-sm font-semibold uppercase tracking-[0.08em] text-ink-950 transition hover:bg-accent-soft"
             >
-              Start free — upgrade anytime
+              {h.s04cta}
               <span aria-hidden>→</span>
             </Link>
           </div>
@@ -234,11 +206,11 @@ export default function HomePage() {
                 <LogoMark className="h-full w-full" />
               </span>
               <span className="text-xs font-medium uppercase tracking-[0.2em]">
-                Eleviq — Smart Systems. Real Impact.
+                {h.footerTagline}
               </span>
             </div>
             <div className="text-xs text-ink-500">
-              © {new Date().getFullYear()} · Eindhoven, NL · All rights reserved.
+              © {new Date().getFullYear()} · {h.footerRights}
             </div>
           </div>
         </footer>
@@ -339,17 +311,18 @@ function FeatureLine({ label, value }: { label: string; value: string }) {
 function AgentCard({
   agent,
   index,
+  openLabel,
 }: {
   agent: { slug: string; name: string; tagline: string; description: string };
   index: number;
+  openLabel: string;
 }) {
   const num = String(index).padStart(2, "0");
   return (
     <Link
-      href={`/chat/${agent.slug}`}
+      href={`/dashboard/agents/${agent.slug}`}
       className="group relative block bg-ink-950 p-8 transition hover:bg-ink-900/70"
     >
-      {/* Giant stencil numeral behind content */}
       <span
         aria-hidden
         className="pointer-events-none absolute right-6 top-4 select-none text-[7rem] font-semibold leading-none tracking-tighter text-white/[0.03] tabular-nums transition group-hover:text-accent/10"
@@ -357,7 +330,6 @@ function AgentCard({
         {num}
       </span>
 
-      {/* Top marker */}
       <div className="flex items-center justify-between">
         <span className="text-[0.7rem] font-medium uppercase tracking-[0.22em] text-ink-500">
           Agent · {num}
@@ -379,7 +351,7 @@ function AgentCard({
       </div>
 
       <div className="relative mt-8 flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-400 transition group-hover:text-accent">
-        Open agent
+        {openLabel}
         <span aria-hidden className="transition group-hover:translate-x-0.5">
           →
         </span>

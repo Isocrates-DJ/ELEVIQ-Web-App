@@ -51,6 +51,34 @@ export const AGENTS: AgentConfig[] = [
       "Turn this rough draft into a sharp LinkedIn post: [paste]",
     ],
   },
+  {
+    slug: "finance-profit-optimizer",
+    name: "Finance & Profit Optimizer",
+    tagline: "Charge right. Keep more. Grow steady.",
+    description:
+      "A financial advisor for pricing, margins, recurring revenue, and profit decisions. No spreadsheet theatre — just the few numbers that actually change what you do next.",
+    accentClass: "from-sky-400/20 to-blue-400/10",
+    promptFile: "finance-profit-optimizer.md",
+    exampleStarters: [
+      "Am I charging enough for my retainer? Here's the scope: [paste]",
+      "Should my monthly revenue target be €10k or €15k?",
+      "Which of my packages is actually the most profitable?",
+    ],
+  },
+  {
+    slug: "sales-growth-engine",
+    name: "Sales Growth Engine",
+    tagline: "More qualified conversations, more closed deals.",
+    description:
+      "Diagnose the real bottleneck in your funnel and get ready-to-send scripts, DMs, and follow-ups. Premium sales without agency-hustle energy.",
+    accentClass: "from-rose-400/20 to-pink-400/10",
+    promptFile: "sales-growth-engine.md",
+    exampleStarters: [
+      "My pipeline is dry — what do I do this week?",
+      "Rewrite this LinkedIn DM so it actually books a call: [paste]",
+      "How do I handle 'send me more info' without losing the deal?",
+    ],
+  },
 ];
 
 export function getAgentBySlug(slug: string): AgentConfig | undefined {

@@ -68,10 +68,17 @@ export default async function AgentChatPage({ params, searchParams }: PageProps)
           <div className="text-[0.7rem] font-medium uppercase tracking-[0.22em] text-ink-500">
             {tr.agents.agentLabel} · {agentCode}
           </div>
-          <h2 className="mt-2 text-base font-semibold leading-tight tracking-tight text-ink-50">
-            {agent.name}
-          </h2>
-          <p className="mt-1 text-xs font-medium text-accent">{agent.tagline}</p>
+          {(() => {
+            const ad = tr.agentsData[agent.slug as keyof typeof tr.agentsData] ?? agent;
+            return (
+              <>
+                <h2 className="mt-2 text-base font-semibold leading-tight tracking-tight text-ink-50">
+                  {ad.name}
+                </h2>
+                <p className="mt-1 text-xs font-medium text-accent">{ad.tagline}</p>
+              </>
+            );
+          })()}
         </div>
 
         <Link

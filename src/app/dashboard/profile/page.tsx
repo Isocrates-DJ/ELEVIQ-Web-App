@@ -1,6 +1,7 @@
 import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/db";
 import { ProfileForm } from "@/components/ProfileForm";
+import { DocumentUpload } from "@/components/DocumentUpload";
 import { getLocale } from "@/lib/locale";
 import { t } from "@/lib/i18n";
 
@@ -9,7 +10,9 @@ export default async function ProfilePage() {
   const locale = await getLocale();
   const tr = t(locale);
 
-  const profile = await prisma.businessProfile.findUnique({ where: { userId: user.id } });
+  const [profile] = await Promise.all([
+    prisma.businessProfile.findUnique({ where: { userId: user.id } }),
+  ]);
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
@@ -36,6 +39,8 @@ export default async function ProfilePage() {
           additionalContext: profile?.additionalContext ?? "",
         }}
       />
+
+      <DocumentUpload isPro={user.isPro} />
     </div>
   );
 }

@@ -2,7 +2,6 @@ import Link from "next/link";
 
 export function Logo({ href = "/", size = "default" }: { href?: string; size?: "default" | "lg" }) {
   const markHeight = size === "lg" ? "h-9" : "h-7";
-  const wordHeight = size === "lg" ? "h-9" : "h-7";
 
   return (
     <Link
@@ -16,12 +15,23 @@ export function Logo({ href = "/", size = "default" }: { href?: string; size?: "
         alt=""
         className={`${markHeight} w-auto transition group-hover:brightness-110`}
       />
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/logo-wordmark.png"
-        alt="ELEVIQ — Smart Systems. Real Impact."
-        className={`${wordHeight} w-auto transition group-hover:brightness-110`}
-      />
+      <div className="flex flex-col justify-center gap-[3px] leading-none">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo-wordmark%20ELEVIQ.PNG"
+          alt="ELEVIQ"
+          className={`w-auto object-contain transition group-hover:brightness-110 ${
+            size === "lg" ? "h-7" : "h-5"
+          }`}
+        />
+        <span
+          className={`font-medium tracking-[0.18em] text-ink-300 transition group-hover:text-ink-100 ${
+            size === "lg" ? "text-[0.6rem]" : "text-[0.5rem]"
+          }`}
+        >
+          SMART SYSTEMS. REAL IMPACT.
+        </span>
+      </div>
     </Link>
   );
 }

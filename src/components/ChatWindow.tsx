@@ -296,7 +296,7 @@ function EmptyState({
 
       <div className="mt-8 flex items-center gap-3 text-[0.65rem] font-medium uppercase tracking-[0.22em] text-ink-500">
         <span aria-hidden className="h-px flex-1 bg-white/10" />
-        Try one
+        {tr.chat.tryOne}
         <span aria-hidden className="h-px flex-1 bg-white/10" />
       </div>
 

@@ -46,6 +46,12 @@ export default async function PlaybooksPage() {
           const agent = getAgentBySlug(p.agentSlug);
           const firstStep = p.steps[0]?.prompt ?? "";
           const href = `/dashboard/agents/${p.agentSlug}?playbook=${p.slug}&step=1&starter=${encodeURIComponent(firstStep)}`;
+          const translated = tr.playbooks.data.find((d) => d.slug === p.slug);
+          const title = translated?.title ?? p.title;
+          const outcome = translated?.outcome ?? p.outcome;
+          const audienceLabel =
+            tr.playbooks.audienceLabels[p.audience as keyof typeof tr.playbooks.audienceLabels] ??
+            p.audience;
           return (
             <Link
               key={p.slug}
@@ -56,15 +62,15 @@ export default async function PlaybooksPage() {
                 <span className="text-ink-500 tabular-nums">{p.code}</span>
                 <span className="flex items-center gap-1.5 text-accent">
                   <span aria-hidden className="h-1.5 w-1.5 bg-accent" />
-                  {p.audience}
+                  {audienceLabel}
                 </span>
               </div>
 
               <h2 className="mt-6 text-xl font-semibold leading-tight tracking-tight text-ink-50">
-                {p.title}
+                {title}
               </h2>
               <p className="mt-2 max-w-[50ch] text-sm leading-relaxed text-ink-300">
-                {p.outcome}
+                {outcome}
               </p>
 
               <div className="mt-5 flex items-center gap-4 text-[0.65rem] font-medium uppercase tracking-[0.18em] text-ink-500">

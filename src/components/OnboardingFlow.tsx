@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { Logo, LogoMark } from "@/components/Logo";
 import { AGENTS } from "@/lib/agents";
+import { useLocale } from "@/components/LocaleProvider";
+import type { Dict } from "@/lib/i18n";
 
 type ProfileStep = {
   oneLiner: string;
@@ -18,20 +20,23 @@ type Props = {
   initial: ProfileStep;
 };
 
-const STEPS = [
-  { n: 1, title: "Your business" },
-  { n: 2, title: "Meet the agents" },
-  { n: 3, title: "Start working" },
-];
-
 export function OnboardingFlow({ firstName, initial }: Props) {
   const router = useRouter();
+  const { tr } = useLocale();
+  const o = tr.onboarding;
+
   const [step, setStep] = useState(1);
   const [profile, setProfile] = useState<ProfileStep>(initial);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const recommendedAgent = useMemo(() => recommendAgent(profile), [profile]);
+  const recommendedAgent = useMemo(() => recommendAgent(profile, o.reasons), [profile, o.reasons]);
+
+  const STEPS = [
+    { n: 1, title: o.stepTitles[0] },
+    { n: 2, title: o.stepTitles[1] },
+    { n: 3, title: o.stepTitles[2] },
+  ];
 
   async function saveProfile(next: number) {
     setBusy(true);
@@ -43,8 +48,8 @@ export function OnboardingFlow({ firstName, initial }: Props) {
     });
     setBusy(false);
     if (!res.ok) {
-      const d = await res.json().catch(() => ({ error: "Something went wrong." }));
-      setError(d.error ?? "Something went wrong.");
+      const d = await res.json().catch(() => ({ error: o.errorGeneric }));
+      setError(d.error ?? o.errorGeneric);
       return;
     }
     setStep(next);
@@ -81,7 +86,7 @@ export function OnboardingFlow({ firstName, initial }: Props) {
             onClick={skip}
             className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-400 transition hover:text-accent"
           >
-            Skip for now →
+            {o.skipForNow}
           </button>
         </div>
       </header>
@@ -130,6 +135,7 @@ export function OnboardingFlow({ firstName, initial }: Props) {
             busy={busy}
             error={error}
             onContinue={() => saveProfile(2)}
+            o={o}
           />
         )}
 
@@ -139,6 +145,7 @@ export function OnboardingFlow({ firstName, initial }: Props) {
             recommendedReason={recommendedAgent.reason}
             onBack={() => setStep(1)}
             onContinue={() => setStep(3)}
+            o={o}
           />
         )}
 
@@ -149,12 +156,13 @@ export function OnboardingFlow({ firstName, initial }: Props) {
             busy={busy}
             onBack={() => setStep(2)}
             onFinish={finish}
+            o={o}
           />
         )}
 
         <div className="mt-12 flex items-center gap-3 text-[0.65rem] font-medium uppercase tracking-[0.18em] text-ink-500">
           <span aria-hidden className="h-px flex-1 bg-white/10" />
-          Everything you enter stays private to your workspace
+          {o.privacy}
           <span aria-hidden className="h-px flex-1 bg-white/10" />
         </div>
       </main>
@@ -162,11 +170,13 @@ export function OnboardingFlow({ firstName, initial }: Props) {
   );
 }
 
+type OnboardingDict = Dict["onboarding"];
+
 function StepEyebrow({ n, total, label }: { n: number; total: number; label: string }) {
   return (
     <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
       <span className="h-1.5 w-1.5 bg-accent" />
-      Step {String(n).padStart(2, "0")} / {String(total).padStart(2, "0")} · {label}
+      {String(n).padStart(2, "0")} / {String(total).padStart(2, "0")} · {label}
     </div>
   );
 }
@@ -178,6 +188,7 @@ function StepOne({
   busy,
   error,
   onContinue,
+  o,
 }: {
   firstName: string | null;
   profile: ProfileStep;
@@ -185,66 +196,55 @@ function StepOne({
   busy: boolean;
   error: string | null;
   onContinue: () => void;
+  o: OnboardingDict;
 }) {
   const canContinue = profile.oneLiner.trim().length > 0 || profile.whatYouSell.trim().length > 0;
 
   return (
     <div className="animate-fade-in">
-      <StepEyebrow n={1} total={3} label="Context input" />
+      <StepEyebrow n={1} total={3} label={o.s1label} />
       <h1 className="mt-3 text-balance text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-50">
-        {firstName ? `Welcome, ${firstName}.` : "Welcome."}
+        {firstName ? o.welcome(firstName) : o.welcomeAnon}
       </h1>
-      <p className="mt-4 max-w-2xl text-ink-300">
-        Two minutes now saves you hours later. The agents read this before every answer — the more
-        specific, the sharper the advice. You can expand it anytime from your profile.
-      </p>
+      <p className="mt-4 max-w-2xl text-ink-300">{o.s1body}</p>
 
       <div className="mt-8 space-y-6">
-        <Field
-          label="What does your business do? (one sentence)"
-          hint="Plain language. How you'd describe it at a dinner."
-        >
+        <Field label={o.f1label} hint={o.f1hint}>
           <input
             value={profile.oneLiner}
             onChange={(e) => setProfile({ ...profile, oneLiner: e.target.value })}
             className={inputCls}
-            placeholder="We help dental clinics fill their calendar with local SEO + AI follow-ups."
+            placeholder={o.f1placeholder}
           />
         </Field>
 
-        <Field
-          label="What do you sell?"
-          hint="Services, products, retainers, projects — with prices if you can."
-        >
+        <Field label={o.f2label} hint={o.f2hint}>
           <textarea
             rows={3}
             value={profile.whatYouSell}
             onChange={(e) => setProfile({ ...profile, whatYouSell: e.target.value })}
             className={inputCls}
-            placeholder="3-month SEO retainer at €1,500/mo · one-off site rebuilds €3–5k · AI receptionist setup €2k + €99/mo"
+            placeholder={o.f2placeholder}
           />
         </Field>
 
-        <Field label="Who's your ideal client?" hint="Industry, size, role, pain.">
+        <Field label={o.f3label} hint={o.f3hint}>
           <textarea
             rows={2}
             value={profile.idealClient}
             onChange={(e) => setProfile({ ...profile, idealClient: e.target.value })}
             className={inputCls}
-            placeholder="Owner-operated dental clinics in NL, 2–5 chairs, tired of paying Google Ads without tracking ROI."
+            placeholder={o.f3placeholder}
           />
         </Field>
 
-        <Field
-          label="What's the biggest thing you're wrestling with right now?"
-          hint="This helps us recommend the right agent to start with."
-        >
+        <Field label={o.f4label} hint={o.f4hint}>
           <textarea
             rows={2}
             value={profile.topChallenges}
             onChange={(e) => setProfile({ ...profile, topChallenges: e.target.value })}
             className={inputCls}
-            placeholder="Discovery calls aren't converting. Pricing feels fuzzy. Content gets no inbound."
+            placeholder={o.f4placeholder}
           />
         </Field>
       </div>
@@ -261,7 +261,7 @@ function StepOne({
           disabled={busy || !canContinue}
           className="bg-accent px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-ink-950 transition hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {busy ? "Saving…" : "Continue →"}
+          {busy ? o.saving : o.continue}
         </button>
       </div>
     </div>
@@ -273,52 +273,39 @@ function StepTwo({
   recommendedReason,
   onBack,
   onContinue,
+  o,
 }: {
   recommendedSlug: string;
   recommendedReason: string;
   onBack: () => void;
   onContinue: () => void;
+  o: OnboardingDict;
 }) {
+  const { tr } = useLocale();
   return (
     <div className="animate-fade-in">
-      <StepEyebrow n={2} total={3} label="The specialists" />
+      <StepEyebrow n={2} total={3} label={o.s2label} />
       <h1 className="mt-3 text-balance text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-50">
-        Meet your specialists.
+        {o.s2headline}
       </h1>
-      <p className="mt-4 max-w-2xl text-ink-300">
-        Three agents, each tuned for a different discipline. Pick whichever fits the problem —
-        they share context, so nothing gets lost between them.
-      </p>
+      <p className="mt-4 max-w-2xl text-ink-300">{o.s2body}</p>
 
       <div className="mt-10 grid gap-px bg-white/5">
         {AGENTS.map((a, idx) => {
           const isRecommended = a.slug === recommendedSlug;
           const num = String(idx + 1).padStart(2, "0");
+          const ad = tr.agentsData[a.slug as keyof typeof tr.agentsData] ?? a;
           return (
             <div
               key={a.slug}
-              className={`relative p-6 ${
-                isRecommended ? "bg-ink-900/70" : "bg-ink-950"
-              }`}
+              className={`relative p-6 ${isRecommended ? "bg-ink-900/70" : "bg-ink-950"}`}
             >
               {isRecommended && (
                 <>
-                  <span
-                    aria-hidden
-                    className="absolute left-0 top-0 h-3 w-3 border-l border-t border-accent/60"
-                  />
-                  <span
-                    aria-hidden
-                    className="absolute right-0 top-0 h-3 w-3 border-r border-t border-accent/60"
-                  />
-                  <span
-                    aria-hidden
-                    className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-accent/60"
-                  />
-                  <span
-                    aria-hidden
-                    className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-accent/60"
-                  />
+                  <span aria-hidden className="absolute left-0 top-0 h-3 w-3 border-l border-t border-accent/60" />
+                  <span aria-hidden className="absolute right-0 top-0 h-3 w-3 border-r border-t border-accent/60" />
+                  <span aria-hidden className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-accent/60" />
+                  <span aria-hidden className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-accent/60" />
                 </>
               )}
               <div className="flex items-center justify-between">
@@ -328,18 +315,18 @@ function StepTwo({
                 {isRecommended && (
                   <span className="inline-flex items-center gap-1.5 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-accent">
                     <span className="h-1.5 w-1.5 bg-accent" />
-                    Recommended for you
+                    {o.recommendedForYou}
                   </span>
                 )}
               </div>
-              <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink-50">{a.name}</h3>
-              <p className="mt-1 text-sm font-medium text-accent">{a.tagline}</p>
+              <h3 className="mt-5 text-lg font-semibold tracking-tight text-ink-50">{ad.name}</h3>
+              <p className="mt-1 text-sm font-medium text-accent">{ad.tagline}</p>
               <p className="mt-3 max-w-[52ch] text-sm leading-relaxed text-ink-300">
-                {a.description}
+                {ad.description}
               </p>
               {isRecommended && (
                 <p className="mt-4 border-t border-white/10 pt-3 text-xs italic text-ink-400">
-                  Why: {recommendedReason}
+                  {o.why} {recommendedReason}
                 </p>
               )}
             </div>
@@ -352,13 +339,13 @@ function StepTwo({
           onClick={onBack}
           className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-400 transition hover:text-ink-100"
         >
-          ← Back
+          {o.back}
         </button>
         <button
           onClick={onContinue}
           className="bg-accent px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-ink-950 transition hover:bg-accent-soft"
         >
-          Continue →
+          {o.continue}
         </button>
       </div>
     </div>
@@ -371,50 +358,40 @@ function StepThree({
   busy,
   onBack,
   onFinish,
+  o,
 }: {
   recommendedSlug: string;
   recommendedReason: string;
   busy: boolean;
   onBack: () => void;
   onFinish: (slug: string, starter?: string) => void;
+  o: OnboardingDict;
 }) {
+  const { tr } = useLocale();
   const recommended = AGENTS.find((a) => a.slug === recommendedSlug)!;
+  const ad = tr.agentsData[recommended.slug as keyof typeof tr.agentsData] ?? recommended;
   const [starter, setStarter] = useState(recommended.exampleStarters[0]);
 
   return (
     <div className="animate-fade-in">
-      <StepEyebrow n={3} total={3} label="First question" />
+      <StepEyebrow n={3} total={3} label={o.s3label} />
       <h1 className="mt-3 text-balance text-[clamp(2rem,4vw,3rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink-50">
-        Write your first question.
+        {o.s3headline}
       </h1>
       <p className="mt-4 max-w-2xl text-ink-300">
-        Start with something you&apos;re actually stuck on. The{" "}
-        <span className="font-semibold text-ink-50">{recommended.name}</span> looks like the right
-        fit — <span className="text-ink-400">{recommendedReason.toLowerCase()}</span>.
+        {o.s3body(ad.name, recommendedReason)}
       </p>
 
       <div className="relative mt-10 border border-accent/30 bg-ink-900/50 p-6">
-        <span
-          aria-hidden
-          className="absolute left-0 top-0 h-3 w-3 border-l border-t border-accent/60"
-        />
-        <span
-          aria-hidden
-          className="absolute right-0 top-0 h-3 w-3 border-r border-t border-accent/60"
-        />
-        <span
-          aria-hidden
-          className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-accent/60"
-        />
-        <span
-          aria-hidden
-          className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-accent/60"
-        />
+        <span aria-hidden className="absolute left-0 top-0 h-3 w-3 border-l border-t border-accent/60" />
+        <span aria-hidden className="absolute right-0 top-0 h-3 w-3 border-r border-t border-accent/60" />
+        <span aria-hidden className="absolute bottom-0 left-0 h-3 w-3 border-b border-l border-accent/60" />
+        <span aria-hidden className="absolute bottom-0 right-0 h-3 w-3 border-b border-r border-accent/60" />
         <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
           <span className="h-1.5 w-1.5 bg-accent" />
-          {recommended.name}
+          {ad.name}
         </div>
-        <div className="mt-1 text-sm text-ink-300">{recommended.tagline}</div>
+        <div className="mt-1 text-sm text-ink-300">{ad.tagline}</div>
 
         <textarea
           rows={4}
@@ -425,7 +402,7 @@ function StepThree({
 
         <div className="mt-4">
           <div className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-500">
-            Or try one of these
+            {o.orTryOne}
           </div>
           <div className="mt-2 flex flex-wrap gap-2">
             {recommended.exampleStarters.map((s) => (
@@ -446,21 +423,21 @@ function StepThree({
           onClick={onBack}
           className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-400 transition hover:text-ink-100"
         >
-          ← Back
+          {o.back}
         </button>
         <div className="flex items-center gap-4">
           <Link
             href="/dashboard"
             className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-400 transition hover:text-ink-100"
           >
-            Just go to the dashboard
+            {o.justDashboard}
           </Link>
           <button
             onClick={() => onFinish(recommended.slug, starter.trim() || undefined)}
             disabled={busy}
             className="bg-accent px-6 py-3 text-xs font-semibold uppercase tracking-[0.12em] text-ink-950 transition hover:bg-accent-soft disabled:opacity-50"
           >
-            {busy ? "Starting…" : "Start my first chat →"}
+            {busy ? o.starting : o.startFirstChat}
           </button>
         </div>
       </div>
@@ -470,7 +447,10 @@ function StepThree({
 
 // --- recommendation logic -------------------------------------------------
 
-function recommendAgent(profile: ProfileStep): { slug: string; reason: string } {
+function recommendAgent(
+  profile: ProfileStep,
+  reasons: Dict["onboarding"]["reasons"],
+): { slug: string; reason: string } {
   const text =
     `${profile.topChallenges} ${profile.whatYouSell} ${profile.idealClient}`.toLowerCase();
 
@@ -482,31 +462,15 @@ function recommendAgent(profile: ProfileStep): { slug: string; reason: string } 
     /(niche|position|growth|scale|hir|margin|decision|direction|strategy|compet)/;
 
   if (offerKeywords.test(text)) {
-    return {
-      slug: "offer-architect",
-      reason:
-        "Your challenges mention offers, pricing, or packaging — the Offer Architect is built for that.",
-    };
+    return { slug: "offer-architect", reason: reasons.offer };
   }
   if (marketingKeywords.test(text)) {
-    return {
-      slug: "marketing-content",
-      reason:
-        "You mentioned content or inbound — the Marketing & Content Strategist is the right fit.",
-    };
+    return { slug: "marketing-content", reason: reasons.marketing };
   }
   if (strategyKeywords.test(text)) {
-    return {
-      slug: "business-strategy",
-      reason:
-        "Your situation looks directional — the Business Strategy Advisor handles positioning, scaling, and big calls.",
-    };
+    return { slug: "business-strategy", reason: reasons.strategy };
   }
-  return {
-    slug: "business-strategy",
-    reason:
-      "When the question is broad, start with Business Strategy — it'll hand you off if another agent is a better fit.",
-  };
+  return { slug: "business-strategy", reason: reasons.default };
 }
 
 // --- bits -----------------------------------------------------------------

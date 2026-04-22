@@ -12,12 +12,13 @@ export default async function DashboardPage() {
   const locale = await getLocale();
   const tr = t(locale);
   const [usage, profile, decisionCount] = await Promise.all([
-    getUsage(user.id, user.isPro),
+    getUsage(user.id, user.isPro, user.isBuilder),
     prisma.businessProfile.findUnique({ where: { userId: user.id } }),
     prisma.decision.count({ where: { userId: user.id, status: { not: "abandoned" } } }),
   ]);
   const profilePct = profileCompletenessPct(profile);
-  const usagePct = Math.min(100, (usage.used / Math.max(1, usage.limit)) * 100);
+  const usageLeftPct = Math.max(0, 100 - usage.percentUsed);
+  const resetDay = usage.periodEnd.toLocaleDateString(locale, { weekday: "long", month: "short", day: "numeric" });
   const greeting = user.name
     ? tr.dashboard.welcomeBack(user.name.split(" ")[0])
     : tr.dashboard.welcomeBackAnon;
@@ -50,11 +51,12 @@ export default async function DashboardPage() {
       <div className="mt-10 grid gap-px bg-white/5 md:grid-cols-3">
         <StatCard
           code="U-01"
-          label={tr.dashboard.messagesThisMonth}
-          value={`${usage.used}`}
-          suffix={`/ ${usage.limit}`}
-          meta={usage.periodEnd.toLocaleDateString(locale, { month: "short", day: "numeric" })}
-          barPct={usagePct}
+          label="Weekly usage left"
+          value={`${usageLeftPct}%`}
+          suffix="remaining"
+          meta={`Resets ${resetDay}`}
+          barPct={usageLeftPct}
+          barColor={usageLeftPct <= 10 ? "bg-red-400" : usageLeftPct <= 30 ? "bg-amber-400" : undefined}
         />
         <StatCard
           code="P-02"
@@ -80,10 +82,10 @@ export default async function DashboardPage() {
       {profilePct < 50 && (
         <div className="relative mt-6 flex flex-wrap items-center justify-between gap-4 border border-accent/30 bg-accent/5 p-5">
           <div className="max-w-xl">
-            <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
-              <span className="h-1.5 w-1.5 bg-accent" />
-              Next move
-            </div>
+          <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
+            <span className="h-1.5 w-1.5 bg-accent" />
+            {tr.dashboard.nextMove}
+          </div>
             <h3 className="mt-2 text-base font-semibold tracking-tight text-ink-50">
               {tr.dashboard.profileNudgeTitle}
             </h3>
@@ -103,15 +105,16 @@ export default async function DashboardPage() {
         <div className="mb-6 flex items-baseline justify-between">
           <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
             <span className="h-1.5 w-1.5 bg-accent" />
-            Agents · {AGENTS.length}
+            {tr.dashboard.agentsHeader(AGENTS.length)}
           </div>
           <span className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-ink-500">
-            Pick one to chat
+            {tr.dashboard.pickOneToChat}
           </span>
         </div>
         <div className="grid gap-px bg-white/5 md:grid-cols-2 lg:grid-cols-3">
           {AGENTS.map((agent, idx) => {
             const num = String(idx + 1).padStart(2, "0");
+            const ad = tr.agentsData[agent.slug as keyof typeof tr.agentsData] ?? agent;
             return (
               <Link
                 key={agent.slug}
@@ -137,11 +140,11 @@ export default async function DashboardPage() {
 
                 <div className="relative mt-10">
                   <h2 className="text-lg font-semibold leading-tight tracking-tight text-ink-50">
-                    {agent.name}
+                    {ad.name}
                   </h2>
-                  <p className="mt-1 text-sm font-medium text-accent">{agent.tagline}</p>
+                  <p className="mt-1 text-sm font-medium text-accent">{ad.tagline}</p>
                   <p className="mt-4 max-w-[38ch] text-sm leading-relaxed text-ink-300">
-                    {agent.description}
+                    {ad.description}
                   </p>
                 </div>
 
@@ -161,16 +164,14 @@ export default async function DashboardPage() {
         <div className="mt-10 border border-accent/30 bg-accent/5 p-6">
           <div className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.22em] text-accent">
             <span className="h-1.5 w-1.5 bg-accent" />
-            Free plan · active
+            {tr.dashboard.freePlanActive}
           </div>
           <h3 className="mt-2 text-lg font-semibold tracking-tight text-ink-50">
             {tr.dashboard.freePlanTitle}
           </h3>
           <p className="mt-1 max-w-2xl text-sm text-ink-300">
-            {tr.dashboard.freePlanBody(
-              process.env.FREE_MONTHLY_MESSAGE_LIMIT ?? 5,
-              process.env.PRO_MONTHLY_MESSAGE_LIMIT ?? 100,
-            )}
+            Free plan: $0.10/week budget. Pro plan: $0.73/week. Builder plan: $4.56/week.
+            Budgets reset every Monday.
           </p>
           <Link
             href="/pricing"
@@ -192,6 +193,7 @@ function StatCard({
   meta,
   href,
   barPct,
+  barColor,
   footnote,
 }: {
   code: string;
@@ -201,6 +203,7 @@ function StatCard({
   meta: string;
   href?: string;
   barPct?: number;
+  barColor?: string;
   footnote?: string;
 }) {
   const body = (
@@ -222,7 +225,7 @@ function StatCard({
       {typeof barPct === "number" && (
         <div className="mt-5 h-[3px] w-full overflow-hidden bg-white/5">
           <div
-            className="h-full bg-accent transition-all"
+            className={`h-full transition-all ${barColor ?? "bg-accent"}`}
             style={{ width: `${barPct}%` }}
           />
         </div>

@@ -7,7 +7,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const usage = await getUsage(user.id, user.isPro);
+  const usage = await getUsage(user.id, user.isPro, user.isBuilder);
 
   return (
     <div className="min-h-screen">
@@ -22,6 +22,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <Link href="/dashboard/decisions" className="hover:text-ink-50 transition">
                 Decisions
               </Link>
+              <Link href="/dashboard/roadmap" className="hover:text-ink-50 transition">
+                Roadmap
+              </Link>
               <Link href="/dashboard/profile" className="hover:text-ink-50 transition">
                 Profile
               </Link>
@@ -34,14 +37,20 @@ export default async function DashboardLayout({ children }: { children: React.Re
             <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs md:flex">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
-                  user.isPro ? "bg-accent" : "bg-ink-400"
+                  usage.tier === "builder" ? "bg-violet-400" : usage.isPro ? "bg-accent" : "bg-ink-400"
                 }`}
               />
-              <span className="text-ink-200">{user.isPro ? "Pro" : "Free"}</span>
+              <span className="text-ink-200 capitalize">{usage.tier}</span>
               <span className="text-ink-500">·</span>
-              <span className="text-ink-300">
-                {usage.used}/{usage.limit} this month
+              <span className={`tabular-nums ${usage.percentUsed >= 90 ? "text-red-400" : usage.percentUsed >= 70 ? "text-amber-400" : "text-ink-300"}`}>
+                {Math.max(0, 100 - usage.percentUsed)}% left
               </span>
+              <div className="h-1.5 w-16 overflow-hidden rounded-full bg-white/10">
+                <div
+                  className={`h-full transition-all ${usage.percentUsed >= 90 ? "bg-red-400" : usage.percentUsed >= 70 ? "bg-amber-400" : "bg-accent"}`}
+                  style={{ width: `${Math.max(0, 100 - usage.percentUsed)}%` }}
+                />
+              </div>
             </div>
             <span className="hidden text-ink-400 md:inline">{user.email}</span>
             <LanguageSwitcher />
