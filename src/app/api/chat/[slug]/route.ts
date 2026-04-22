@@ -8,6 +8,7 @@ import { getAgentBySlug } from "@/lib/agents";
 import { loadAgentSystemPrompt } from "@/lib/agents/load-prompt";
 import { canSendMessage, calcCostUsd } from "@/lib/rate-limit";
 import { buildUserContextBlock } from "@/lib/context";
+import { getActiveWorkspaceId } from "@/lib/workspace";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -87,6 +88,8 @@ export async function POST(
   const apiKey = process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return NextResponse.json({ error: "Server missing ANTHROPIC_API_KEY." }, { status: 500 });
 
+  const activeWorkspaceId = getActiveWorkspaceId();
+
   let conversation = parsed.data.conversationId
     ? await prisma.conversation.findFirst({
         where: { id: parsed.data.conversationId, userId: user.id, agentSlug: agent.slug },
@@ -99,6 +102,7 @@ export async function POST(
         userId: user.id,
         agentSlug: agent.slug,
         title: parsed.data.message.slice(0, 80),
+        ...(activeWorkspaceId ? { workspaceId: activeWorkspaceId } : {}),
       },
     });
   }
@@ -120,7 +124,7 @@ export async function POST(
 
   const [basePrompt, contextBlock] = await Promise.all([
     loadAgentSystemPrompt(agent),
-    buildUserContextBlock(user.id, agent.slug),
+    buildUserContextBlock(user.id, agent.slug, activeWorkspaceId),
   ]);
 
   const systemBlocks = buildCachedSystemBlocks(basePrompt, contextBlock);

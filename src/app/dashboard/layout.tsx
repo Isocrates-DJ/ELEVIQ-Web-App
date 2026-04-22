@@ -1,13 +1,21 @@
 import Link from "next/link";
 import { requireUser } from "@/lib/auth";
-import { getUsage } from "@/lib/rate-limit";
+import { getUsage, getTier } from "@/lib/rate-limit";
 import { Logo } from "@/components/Logo";
 import { LogoutButton } from "@/components/LogoutButton";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { WorkspaceSwitcher } from "@/components/WorkspaceSwitcher";
+import { getUserWorkspaces, getActiveWorkspaceId, canCreateWorkspace, WORKSPACE_LIMITS } from "@/lib/workspace";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
-  const usage = await getUsage(user.id, user.isPro, user.isBuilder);
+  const tier = getTier(user);
+  const [usage, workspaces, activeWorkspaceId] = await Promise.all([
+    getUsage(user.id, user.isPro, user.isBuilder),
+    getUserWorkspaces(user.id),
+    Promise.resolve(getActiveWorkspaceId()),
+  ]);
+  const canCreate = workspaces.length < WORKSPACE_LIMITS[tier];
 
   return (
     <div className="min-h-screen">
@@ -25,6 +33,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
               <Link href="/dashboard/roadmap" className="hover:text-ink-50 transition">
                 Roadmap
               </Link>
+              <Link href="/dashboard/workspaces" className="hover:text-ink-50 transition">
+                Workspaces
+              </Link>
               <Link href="/dashboard/profile" className="hover:text-ink-50 transition">
                 Profile
               </Link>
@@ -34,6 +45,15 @@ export default async function DashboardLayout({ children }: { children: React.Re
             </nav>
           </div>
           <div className="flex items-center gap-4 text-sm">
+            {/* Workspace switcher — only show when user has/can have workspaces */}
+            <div className="hidden md:flex">
+              <WorkspaceSwitcher
+                workspaces={workspaces}
+                activeWorkspaceId={activeWorkspaceId}
+                canCreate={canCreate}
+                tier={tier}
+              />
+            </div>
             <div className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs md:flex">
               <span
                 className={`h-1.5 w-1.5 rounded-full ${
