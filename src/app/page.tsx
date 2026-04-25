@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { NavBar } from "@/components/NavBar";
-import { LogoMark } from "@/components/Logo";
 import { AGENTS } from "@/lib/agents";
 import { getLocale } from "@/lib/locale";
 import { t } from "@/lib/i18n";
@@ -19,9 +18,10 @@ export default async function HomePage() {
         <section className="relative overflow-hidden border-b border-white/5 px-6 pt-20 pb-24 md:pt-28 md:pb-32">
           <div
             aria-hidden
-            className="pointer-events-none absolute -right-24 -top-16 hidden text-accent/[0.06] md:block"
+            className="pointer-events-none absolute -right-24 -top-16 hidden md:block"
           >
-            <LogoMark className="h-[560px] w-[672px]" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-mark.png" alt="" className="h-[560px] w-auto opacity-[0.06]" />
           </div>
           <div
             aria-hidden
@@ -174,9 +174,10 @@ export default async function HomePage() {
         <section className="relative overflow-hidden px-6 py-28">
           <div
             aria-hidden
-            className="pointer-events-none absolute -left-40 top-1/2 -translate-y-1/2 text-accent/[0.05]"
+            className="pointer-events-none absolute -left-40 top-1/2 -translate-y-1/2"
           >
-            <LogoMark className="h-[520px] w-[624px]" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-mark.png" alt="" className="h-[520px] w-auto opacity-[0.05]" />
           </div>
 
           <div className="relative mx-auto max-w-3xl border border-white/10 bg-ink-900/40 p-10 md:p-14">
@@ -202,9 +203,8 @@ export default async function HomePage() {
         <footer className="px-6 py-12">
           <div className="mx-auto flex max-w-6xl flex-col items-start gap-6 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-3 text-ink-400">
-              <span className="h-6 w-[29px] text-accent/80">
-                <LogoMark className="h-full w-full" />
-              </span>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo-mark.png" alt="ELEVIQ" className="h-6 w-auto" />
               <span className="text-xs font-medium uppercase tracking-[0.2em]">
                 {h.footerTagline}
               </span>

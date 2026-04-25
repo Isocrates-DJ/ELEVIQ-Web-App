@@ -2,6 +2,7 @@ import { requireUser } from "@/lib/auth";
 import { getTier } from "@/lib/rate-limit";
 import { getUserWorkspaces, getActiveWorkspaceId, WORKSPACE_LIMITS } from "@/lib/workspace";
 import { WorkspaceManager } from "@/components/WorkspaceManager";
+import { profileCompletenessPct } from "@/lib/context";
 
 export default async function WorkspacesPage() {
   const user = await requireUser();
@@ -12,6 +13,22 @@ export default async function WorkspacesPage() {
     Promise.resolve(getActiveWorkspaceId()),
   ]);
   const canCreate = workspaces.length < limit;
+
+  const completenessMap: Record<string, number> = {};
+  for (const ws of workspaces) {
+    completenessMap[ws.id] = profileCompletenessPct({
+      businessName: ws.businessName,
+      oneLiner: ws.oneLiner,
+      whatYouSell: ws.whatYouSell,
+      idealClient: ws.idealClient,
+      stage: ws.stage,
+      monthlyRevenue: ws.monthlyRevenue,
+      positioning: ws.positioning,
+      topChallenges: ws.topChallenges,
+      goals90Days: ws.goals90Days,
+      additionalContext: ws.additionalContext,
+    });
+  }
 
   return (
     <div className="mx-auto max-w-3xl px-6 py-12">
@@ -62,6 +79,7 @@ export default async function WorkspacesPage() {
           activeWorkspaceId={activeWorkspaceId}
           canCreate={canCreate}
           limit={limit}
+          completenessMap={completenessMap}
         />
       )}
     </div>

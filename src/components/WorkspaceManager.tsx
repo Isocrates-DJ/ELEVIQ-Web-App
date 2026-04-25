@@ -15,12 +15,14 @@ type Props = {
   activeWorkspaceId: string | null;
   canCreate: boolean;
   limit: number;
+  completenessMap: Record<string, number>;
 };
 
-export function WorkspaceManager({ workspaces, activeWorkspaceId, canCreate, limit }: Props) {
+export function WorkspaceManager({ workspaces, activeWorkspaceId, canCreate, limit, completenessMap }: Props) {
   const router = useRouter();
   const [creating, setCreating] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [confirmResetId, setConfirmResetId] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
@@ -63,6 +65,29 @@ export function WorkspaceManager({ workspaces, activeWorkspaceId, canCreate, lim
       setEditingId(null);
       router.refresh();
     }
+    setLoading(false);
+  }
+
+  async function resetProfile(id: string) {
+    setLoading(true);
+    await fetch(`/api/workspaces/${id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        businessName: null,
+        oneLiner: null,
+        whatYouSell: null,
+        idealClient: null,
+        stage: null,
+        monthlyRevenue: null,
+        positioning: null,
+        topChallenges: null,
+        goals90Days: null,
+        additionalContext: null,
+      }),
+    });
+    setConfirmResetId(null);
+    router.refresh();
     setLoading(false);
   }
 
@@ -132,6 +157,7 @@ export function WorkspaceManager({ workspaces, activeWorkspaceId, canCreate, lim
       {workspaces.map((ws) => {
         const isActive = activeWorkspaceId === ws.id;
         const isEditing = editingId === ws.id;
+        const completeness = completenessMap[ws.id] ?? 0;
         return (
           <div key={ws.id} className="bg-ink-950 px-5 py-4">
             {isEditing ? (
@@ -171,22 +197,36 @@ export function WorkspaceManager({ workspaces, activeWorkspaceId, canCreate, lim
                 </div>
               </div>
             ) : (
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
+              <div className="flex items-start justify-between gap-4">
+                <div className="flex items-start gap-3 min-w-0">
                   <div
-                    className={`h-1.5 w-1.5 rounded-full ${isActive ? "bg-accent" : "bg-white/20"}`}
+                    className={`mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full ${isActive ? "bg-accent" : "bg-white/20"}`}
                   />
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-sm font-medium text-ink-50">{ws.name}</div>
                     {ws.description && (
                       <div className="text-xs text-ink-400">{ws.description}</div>
                     )}
-                    <div className="mt-0.5 text-[0.65rem] text-ink-500">
-                      {ws._count.conversations} conversation{ws._count.conversations !== 1 ? "s" : ""} · {ws._count.decisions} decision{ws._count.decisions !== 1 ? "s" : ""}
+                    <div className="mt-1 flex items-center gap-3">
+                      <div className="flex items-center gap-1.5">
+                        <div className="h-1 w-16 overflow-hidden rounded-full bg-white/10">
+                          <div
+                            className={`h-full transition-all ${
+                              completeness >= 80 ? "bg-accent" : completeness >= 40 ? "bg-amber-400" : "bg-ink-500"
+                            }`}
+                            style={{ width: `${completeness}%` }}
+                          />
+                        </div>
+                        <span className="text-[0.6rem] tabular-nums text-ink-500">{completeness}%</span>
+                      </div>
+                      <span className="text-[0.6rem] text-ink-600">·</span>
+                      <span className="text-[0.6rem] text-ink-500">
+                        {ws._count.conversations} conv · {ws._count.decisions} dec
+                      </span>
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-3 text-[0.65rem] font-medium uppercase tracking-[0.15em]">
+                <div className="flex flex-shrink-0 flex-wrap items-center gap-3 text-[0.65rem] font-medium uppercase tracking-[0.15em]">
                   {isActive ? (
                     <span className="text-accent">Active</span>
                   ) : (
@@ -206,10 +246,38 @@ export function WorkspaceManager({ workspaces, activeWorkspaceId, canCreate, lim
                   </button>
                   <a
                     href={`/dashboard/workspaces/${ws.id}/profile`}
-                    className="text-ink-400 transition hover:text-ink-200"
+                    className={`transition ${completeness < 60 ? "text-accent hover:text-accent-soft" : "text-ink-400 hover:text-ink-200"}`}
                   >
-                    Profile
+                    {completeness < 60 ? "Fill profile →" : "Profile"}
                   </a>
+                  {confirmResetId === ws.id ? (
+                    <span className="flex items-center gap-2">
+                      <span className="text-ink-300 normal-case tracking-normal">Clear context?</span>
+                      <button
+                        onClick={() => resetProfile(ws.id)}
+                        disabled={loading}
+                        className="text-red-400 transition hover:text-red-300"
+                      >
+                        Yes
+                      </button>
+                      <button
+                        onClick={() => setConfirmResetId(null)}
+                        className="text-ink-500 transition hover:text-ink-300"
+                      >
+                        No
+                      </button>
+                    </span>
+                  ) : (
+                    completeness > 0 && (
+                      <button
+                        onClick={() => setConfirmResetId(ws.id)}
+                        disabled={loading}
+                        className="text-ink-500 transition hover:text-amber-400"
+                      >
+                        Reset
+                      </button>
+                    )
+                  )}
                   <button
                     onClick={() => remove(ws.id)}
                     disabled={loading}
