@@ -164,7 +164,7 @@ export function ProfileForm({ initial }: { initial: Profile }) {
 
       <div className="flex items-center justify-between border-t border-white/5 pt-6">
         <div className="text-sm">
-          {error && <span className="text-red-300">{error}</span>}
+          {error && <span className="text-state-error-fg">{error}</span>}
           {!error && savedAt && (
             <span className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-accent">
               <span className="h-1.5 w-1.5 bg-accent" />

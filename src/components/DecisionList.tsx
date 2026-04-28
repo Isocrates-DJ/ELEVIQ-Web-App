@@ -60,13 +60,13 @@ export function DecisionList({ decisions }: { decisions: Decision[] }) {
             ? "text-accent"
             : dec.status === "abandoned"
               ? "text-ink-500"
-              : "text-amber-300";
+              : "text-accent";
         const statusDot =
           dec.status === "shipped"
             ? "bg-accent"
             : dec.status === "abandoned"
               ? "bg-ink-500"
-              : "bg-amber-300";
+              : "bg-accent";
         const num = String(i + 1).padStart(3, "0");
 
         return (
@@ -126,7 +126,7 @@ export function DecisionList({ decisions }: { decisions: Decision[] }) {
                 <button
                   disabled={busyId === dec.id}
                   onClick={() => remove(dec.id)}
-                  className="border border-red-500/30 bg-red-500/5 px-3 py-1.5 text-red-300 transition hover:bg-red-500/10 disabled:opacity-50"
+                  className="border border-state-error/30 bg-state-error/5 px-3 py-1.5 text-state-error-fg transition hover:bg-state-error/10 disabled:opacity-50"
                   aria-label={d.delete}
                 >
                   {d.delete}

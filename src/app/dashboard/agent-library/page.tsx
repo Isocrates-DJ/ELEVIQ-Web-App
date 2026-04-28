@@ -34,9 +34,9 @@ export default async function AgentLibraryPage() {
 
         <div className="flex flex-col items-start gap-2 md:items-end">
           {activeWorkspace ? (
-            <div className="flex items-center gap-2 rounded-full border border-violet-400/30 bg-violet-400/5 px-3 py-1.5 text-xs text-ink-200">
-              <span className="h-1.5 w-1.5 rounded-full bg-violet-400" />
-              Active: <span className="font-medium text-violet-300">{activeWorkspace.name}</span>
+            <div className="flex items-center gap-2 rounded-full border border-accent/30 bg-accent/5 px-3 py-1.5 text-xs text-ink-200">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+              Active: <span className="font-medium text-accent">{activeWorkspace.name}</span>
             </div>
           ) : (
             <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-xs text-ink-400">
@@ -60,7 +60,7 @@ export default async function AgentLibraryPage() {
         <div
           className={`inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-medium ${
             tier === "builder"
-              ? "border-violet-400/30 bg-violet-400/5 text-violet-300"
+              ? "border-accent/30 bg-accent/5 text-accent"
               : tier === "pro"
               ? "border-accent/30 bg-accent/5 text-accent"
               : "border-white/10 bg-white/[0.03] text-ink-400"
@@ -68,7 +68,7 @@ export default async function AgentLibraryPage() {
         >
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              tier === "builder" ? "bg-violet-400" : tier === "pro" ? "bg-accent" : "bg-ink-500"
+              tier === "builder" ? "bg-accent" : tier === "pro" ? "bg-accent" : "bg-ink-500"
             }`}
           />
           <span className="capitalize">{tier} plan</span>

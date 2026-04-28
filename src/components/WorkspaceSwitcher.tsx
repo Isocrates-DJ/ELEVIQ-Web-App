@@ -55,7 +55,7 @@ export function WorkspaceSwitcher({ workspaces, activeWorkspaceId, canCreate, ti
       >
         <span
           className={`h-1.5 w-1.5 rounded-full flex-shrink-0 ${
-            isPersonal ? "bg-accent" : "bg-violet-400"
+            isPersonal ? "bg-accent" : "bg-accent"
           }`}
         />
         <span className="max-w-[100px] truncate">{activeLabel}</span>
@@ -109,7 +109,7 @@ export function WorkspaceSwitcher({ workspaces, activeWorkspaceId, canCreate, ti
                         : "text-ink-400 hover:bg-white/[0.04] hover:text-ink-100"
                     }`}
                   >
-                    <span className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${isActive ? "bg-violet-400" : "bg-ink-600"}`} />
+                    <span className={`h-1.5 w-1.5 flex-shrink-0 rounded-full ${isActive ? "bg-accent" : "bg-ink-600"}`} />
                     <span className="max-w-[150px] truncate">{ws.name}</span>
                     {isActive && (
                       <svg className="ml-auto h-3 w-3" viewBox="0 0 12 12" fill="currentColor">

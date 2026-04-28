@@ -145,17 +145,17 @@ function StatusBadge({ status, tier }: { status: LibraryAgent["status"]; tier: T
     return (
       <span
         className={`inline-flex items-center gap-1.5 text-[0.62rem] font-medium uppercase tracking-[0.18em] ${
-          status === "builder" ? "text-violet-400" : "text-accent"
+          status === "builder" ? "text-accent" : "text-accent"
         }`}
       >
-        <span className={`h-1.5 w-1.5 rounded-full ${status === "builder" ? "bg-violet-400" : "bg-accent"}`} />
+        <span className={`h-1.5 w-1.5 rounded-full ${status === "builder" ? "bg-accent" : "bg-accent"}`} />
         {status === "builder" ? "Builder" : "Pro"} · Unlocked
       </span>
     );
   return (
     <span
       className={`inline-flex items-center gap-1.5 text-[0.62rem] font-medium uppercase tracking-[0.18em] ${
-        status === "builder" ? "text-violet-400/60" : "text-accent/60"
+        status === "builder" ? "text-accent/60" : "text-accent/60"
       }`}
     >
       <svg className="h-3 w-3" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.5">

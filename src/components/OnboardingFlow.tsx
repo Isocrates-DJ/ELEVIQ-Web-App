@@ -250,7 +250,7 @@ function StepOne({
       </div>
 
       {error && (
-        <div className="mt-4 border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+        <div className="mt-4 border border-state-error/30 bg-state-error/10 px-3 py-2 text-sm text-state-error-fg">
           {error}
         </div>
       )}

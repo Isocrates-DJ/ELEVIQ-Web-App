@@ -256,7 +256,7 @@ export function ChatWindow({
       <div className="border-t border-white/5 px-4 py-4 md:px-10 md:py-5">
         <div className="mx-auto max-w-3xl">
           {error && (
-            <div className="mb-3 border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+            <div className="mb-3 border border-state-error/30 bg-state-error/10 px-3 py-2 text-sm text-state-error-fg">
               {error}
               {!isPro && error.toLowerCase().includes("upgrade") && (
                 <>

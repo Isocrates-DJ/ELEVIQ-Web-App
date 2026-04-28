@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 import { getLocale } from "@/lib/locale";
 import { LocaleProvider } from "@/components/LocaleProvider";
@@ -12,8 +14,8 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale}>
-      <body className="min-h-screen bg-ink-950 text-ink-100 antialiased">
+    <html lang={locale} className={`${GeistSans.variable} ${GeistMono.variable}`}>
+      <body className="min-h-screen bg-ink-950 text-ink-100 antialiased font-sans">
         <LocaleProvider locale={locale}>{children}</LocaleProvider>
       </body>
     </html>

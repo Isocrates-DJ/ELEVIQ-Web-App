@@ -56,7 +56,7 @@ export default async function DashboardPage() {
           suffix="remaining"
           meta={`Resets ${resetDay}`}
           barPct={usageLeftPct}
-          barColor={usageLeftPct <= 10 ? "bg-red-400" : usageLeftPct <= 30 ? "bg-amber-400" : undefined}
+          barColor={usageLeftPct <= 10 ? "bg-state-error" : usageLeftPct <= 30 ? "bg-accent" : undefined}
         />
         <StatCard
           code="P-02"

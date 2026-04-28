@@ -46,7 +46,7 @@ export default async function WorkspacesPage() {
         <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs text-ink-300">
           <span
             className={`h-1.5 w-1.5 rounded-full ${
-              tier === "builder" ? "bg-violet-400" : tier === "pro" ? "bg-accent" : "bg-ink-400"
+              tier === "builder" ? "bg-accent" : tier === "pro" ? "bg-accent" : "bg-ink-400"
             }`}
           />
           <span className="capitalize">{tier}</span>

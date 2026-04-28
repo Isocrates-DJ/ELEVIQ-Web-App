@@ -88,7 +88,7 @@ export default async function PricingPage() {
                         plan.theme === "pro"
                           ? "text-accent"
                           : plan.theme === "builder"
-                          ? "text-amber-400"
+                          ? "text-accent"
                           : "text-ink-400"
                       }
                     >
@@ -118,7 +118,7 @@ export default async function PricingPage() {
                         <span
                           aria-hidden
                           className={`mt-[0.45rem] h-1.5 w-1.5 flex-shrink-0 ${
-                            plan.theme === "builder" ? "bg-amber-400" : "bg-accent"
+                            plan.theme === "builder" ? "bg-accent" : "bg-accent"
                           }`}
                         />
                         <span>{f}</span>
@@ -132,7 +132,7 @@ export default async function PricingPage() {
                       plan.theme === "pro"
                         ? "bg-accent text-ink-950 hover:bg-accent-soft"
                         : plan.theme === "builder"
-                        ? "border border-amber-400/40 text-amber-300 hover:border-amber-300 hover:text-amber-200"
+                        ? "border border-accent/40 text-accent hover:border-accent hover:text-amber-200"
                         : "border border-white/15 text-ink-100 hover:border-accent/60 hover:text-accent"
                     }`}
                   >
@@ -160,7 +160,7 @@ export default async function PricingPage() {
 }
 
 function CornerMarker({ tone = "pro" }: { tone?: "pro" | "builder" }) {
-  const color = tone === "builder" ? "border-amber-400/60" : "border-accent/60";
+  const color = tone === "builder" ? "border-accent/60" : "border-accent/60";
   return (
     <>
       <span aria-hidden className={`absolute left-0 top-0 h-3 w-3 border-l border-t ${color}`} />

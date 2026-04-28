@@ -179,7 +179,7 @@ export function WorkspaceManager({ workspaces, activeWorkspaceId, canCreate, lim
                     className="flex-1 border border-white/10 bg-ink-900 px-3 py-2 text-sm text-ink-50 outline-none focus:border-accent/60"
                   />
                 </div>
-                {error && <p className="text-xs text-red-400">{error}</p>}
+                {error && <p className="text-xs text-state-error-fg">{error}</p>}
                 <div className="flex gap-2">
                   <button
                     onClick={() => save(ws.id)}
@@ -212,7 +212,7 @@ export function WorkspaceManager({ workspaces, activeWorkspaceId, canCreate, lim
                         <div className="h-1 w-16 overflow-hidden rounded-full bg-white/10">
                           <div
                             className={`h-full transition-all ${
-                              completeness >= 80 ? "bg-accent" : completeness >= 40 ? "bg-amber-400" : "bg-ink-500"
+                              completeness >= 80 ? "bg-accent" : completeness >= 40 ? "bg-accent" : "bg-ink-500"
                             }`}
                             style={{ width: `${completeness}%` }}
                           />
@@ -256,7 +256,7 @@ export function WorkspaceManager({ workspaces, activeWorkspaceId, canCreate, lim
                       <button
                         onClick={() => resetProfile(ws.id)}
                         disabled={loading}
-                        className="text-red-400 transition hover:text-red-300"
+                        className="text-state-error-fg transition hover:text-state-error-fg"
                       >
                         Yes
                       </button>
@@ -272,7 +272,7 @@ export function WorkspaceManager({ workspaces, activeWorkspaceId, canCreate, lim
                       <button
                         onClick={() => setConfirmResetId(ws.id)}
                         disabled={loading}
-                        className="text-ink-500 transition hover:text-amber-400"
+                        className="text-ink-500 transition hover:text-accent"
                       >
                         Reset
                       </button>
@@ -281,7 +281,7 @@ export function WorkspaceManager({ workspaces, activeWorkspaceId, canCreate, lim
                   <button
                     onClick={() => remove(ws.id)}
                     disabled={loading}
-                    className="text-ink-500 transition hover:text-red-400"
+                    className="text-ink-500 transition hover:text-state-error-fg"
                   >
                     Delete
                   </button>
@@ -312,7 +312,7 @@ export function WorkspaceManager({ workspaces, activeWorkspaceId, canCreate, lim
               className="flex-1 border border-white/10 bg-ink-900 px-3 py-2 text-sm text-ink-50 outline-none focus:border-accent/60"
             />
           </div>
-          {error && <p className="text-xs text-red-400">{error}</p>}
+          {error && <p className="text-xs text-state-error-fg">{error}</p>}
           <div className="flex gap-2">
             <button
               onClick={create}

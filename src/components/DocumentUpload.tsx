@@ -158,7 +158,7 @@ export function DocumentUpload({ isPro }: { isPro: boolean }) {
 
       {/* Error */}
       {error && (
-        <p className="text-xs text-red-400">{error}</p>
+        <p className="text-xs text-state-error-fg">{error}</p>
       )}
 
       {/* Document list */}
@@ -179,7 +179,7 @@ export function DocumentUpload({ isPro }: { isPro: boolean }) {
               </div>
               <button
                 onClick={() => deleteDoc(doc.id)}
-                className="flex-shrink-0 text-xs text-ink-500 transition hover:text-red-400"
+                className="flex-shrink-0 text-xs text-ink-500 transition hover:text-state-error-fg"
                 aria-label={`Delete ${doc.filename}`}
               >
                 Remove

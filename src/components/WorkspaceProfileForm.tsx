@@ -126,7 +126,7 @@ export function WorkspaceProfileForm({
         <div className="flex-1 overflow-hidden rounded-full bg-white/10 h-1">
           <div
             className={`h-full transition-all duration-500 ${
-              completeness >= 80 ? "bg-accent" : completeness >= 40 ? "bg-amber-400" : "bg-ink-500"
+              completeness >= 80 ? "bg-accent" : completeness >= 40 ? "bg-accent" : "bg-ink-500"
             }`}
             style={{ width: `${completeness}%` }}
           />
@@ -276,7 +276,7 @@ export function WorkspaceProfileForm({
 
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/5 pt-6">
         <div className="text-sm">
-          {error && <span className="text-red-300">{error}</span>}
+          {error && <span className="text-state-error-fg">{error}</span>}
           {!error && savedAt && (
             <span className="inline-flex items-center gap-2 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-accent">
               <span className="h-1.5 w-1.5 bg-accent" />
@@ -292,7 +292,7 @@ export function WorkspaceProfileForm({
                 type="button"
                 onClick={onReset}
                 disabled={resetting}
-                className="border border-red-500/40 px-3 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-red-400 transition hover:border-red-400 hover:text-red-300 disabled:opacity-50"
+                className="border border-state-error/40 px-3 py-1.5 text-[0.65rem] font-semibold uppercase tracking-[0.12em] text-state-error-fg transition hover:border-state-error/40 hover:text-state-error-fg disabled:opacity-50"
               >
                 {resetting ? "Resetting…" : "Confirm reset"}
               </button>
@@ -308,7 +308,7 @@ export function WorkspaceProfileForm({
             <button
               type="button"
               onClick={() => setConfirmReset(true)}
-              className="text-[0.65rem] font-medium uppercase tracking-[0.12em] text-ink-500 transition hover:text-red-400"
+              className="text-[0.65rem] font-medium uppercase tracking-[0.12em] text-ink-500 transition hover:text-state-error-fg"
             >
               Reset profile data
             </button>

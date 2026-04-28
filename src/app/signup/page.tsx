@@ -86,7 +86,7 @@ export default function SignupPage() {
             </Field>
 
             {error && (
-              <div className="border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+              <div className="border border-state-error/30 bg-state-error/10 px-3 py-2 text-sm text-state-error-fg">
                 {error}
               </div>
             )}
